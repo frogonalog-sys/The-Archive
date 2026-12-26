@@ -586,7 +586,7 @@ const RECORDS = [
   { artist:"The Garden", title:"Mirror Might Steal Your Charm", year:2018, genre:"Punk", own:true, labelImg:"labels/the-garden-mirror-might-steal-your-charm.jpg" },
   { artist:"The Garden", title:"Kiss My Super Bowl Ring", year:2020, genre:"Punk" },
   { artist:"The Garden", title:"HORSESHIT ON ROUTE 66", year:2022, genre:"Punk" },
-  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg" },
+  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg", own:true, added:"2026-12-25 00:00" },
   // H
   { artist:"Hole", title:"Celebrity Skin", year:1998, genre:"Alt Rock" },
   // K
@@ -670,6 +670,7 @@ const RECORDS = [
   { artist:"Hong Kong Fuck You", title:"8 Years of Violent Audio Terrorism!", year:2025, type:"CP", genre:"Powerviolence" },
   { artist:"Kind of Like Spitting", title:"Nothing Makes Sense Without It", year:2000, genre:"Emo" },
   // M
+  { artist:"Juno Togiak", title:"Dead Cold, a Liar", year:2026, genre:"Emo", cover:"https://coverartarchive.org/release/05d93a0d-c909-4e13-9e87-07ff08eac518/46576611839-500.jpg", added:"2026-12-26 03:35", vinylImg:"vinyl/juno-togiak-dead-cold-a-liar.jpg", labelImg:"labels/juno-togiak-dead-cold-a-liar.jpg" },
   { artist:"Neutral Milk Hotel", title:"In the Aeroplane Over the Sea", year:1998, genre:"Indie Folk", added:"2026-11-25 01:05" },
   { artist:"Tame Impala", title:"Lonerism", year:2012, genre:"Psychedelic Rock", added:"2026-11-25 00:10" },
   { artist:"Tame Impala", title:"Currents", year:2015, genre:"Psychedelic Rock", added:"2026-11-25 00:10" },
@@ -845,7 +846,7 @@ const RECORDS = [
   { artist:"My Bloody Valentine", title:"Loveless", year:1991, genre:"Shoegaze" },
   { artist:"My Bloody Valentine", title:"m b v", year:2013, genre:"Shoegaze" },
   // P
-  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg" },
+  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg", own:true, added:"2026-12-25 00:01" },
   { artist:"A Perfect Circle", title:"Mer de Noms", year:2000, genre:"Alt Metal" },
   { artist:"A Perfect Circle", title:"Thirteenth Step", year:2003, genre:"Alt Metal" },
   // R
@@ -872,6 +873,7 @@ const RECORDS = [
 // Swap these out whenever. Use "Artist — Title" exactly as the record is listed;
 // they get an ARRIVING SOON tag in the bins and open when clicked.
 const ARRIVING = [
+  "Juno Togiak — Dead Cold, a Liar",
   "Korn — Life Is Peachy",
   "Jejune — This Afternoon's Malady",
   "The Breeders — Last Splash",
@@ -888,8 +890,6 @@ const ARRIVING = [
   "Vein.fm — Errorzone",
   "Fugazi — 13 Songs",
   "The Garden — HORSESHIT ON ROUTE 66",
-  "The Garden — Bootleg",
-  "Panic! at the Disco — A Fever You Can't Sweat Out",
   "Sunny Day Real Estate — Diary",
 ];
 
@@ -920,7 +920,7 @@ const QUEUE = [
   "Faye Webster","Fear Factory","Fistula","Faetooth","The Flaming Lips","Fleeting Joys","The Frights",
   "Gulch","HIM","Holder",
   "Incendiary","Incubus","Infest","Iron Lung","Iron Monkey",
-  "Jesus Piece","Joyce Manor","Juno Togiak",
+  "Jesus Piece","Joyce Manor",
   "Knocked Loose","Knumears",
   "La Dispute","Lamb of God","The Last Shadow Puppets","Leak","Leechmilk","Left to Suffer","Love Letter","LSD and the Search for God",
   "Machine Girl","Machine Head","The Mars Volta","Massive Attack","Mazzy Star","Metric","Mudvayne",
