@@ -455,28 +455,27 @@ section.bin-sec .shead{position:relative;padding-top:20px}
 /* ---------- pressing names in caps ---------- */
 .pc-name,.pchip{text-transform:uppercase}
 .pc-name{letter-spacing:.02em}
-/* ---------- pressing sticker on covers (hype-sticker style) ---------- */
+/* ---------- pressing sticker on covers: small, cheap, printed ---------- */
 .cover{container-type:inline-size}
-.psticker{position:absolute;right:5%;top:50%;z-index:4;width:46%;transform:translateY(-30%) rotate(-4deg);
-  display:flex;align-items:center;gap:5%;padding:4.2% 5% 4.2% 4.2%;border-radius:6cqw;
-  background:linear-gradient(160deg,#fff9e8,#f2e3c0);color:#1d1712;
-  box-shadow:0 1.2cqw 2.6cqw rgba(0,0,0,.45),inset 0 0 0 .7cqw #1d1712,inset 0 0 0 1.3cqw #f4d03f;
-  pointer-events:none}
-.psticker::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.55) 0 18%,transparent 30% 100%);mix-blend-mode:screen}
-.ps-disc{position:relative;flex:none;width:30%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .5cqw #1d1712,0 .8cqw 1.4cqw rgba(0,0,0,.35);overflow:hidden}
-.ps-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.18) 0 .3cqw,transparent .3cqw .9cqw)}
+.psticker{position:absolute;right:6%;top:30%;z-index:4;width:31%;transform:rotate(-5deg);
+  display:flex;align-items:center;gap:4%;padding:2.6% 3.4% 2.8% 2.8%;
+  background:#f4efe2;color:#1a1a1a;border:.45cqw solid #1a1a1a;border-radius:1.2cqw;
+  box-shadow:.5cqw .7cqw 0 rgba(0,0,0,.35);pointer-events:none;
+  clip-path:polygon(0 2%,100% 0,99% 97%,1% 100%)}
+.psticker::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background:radial-gradient(circle at 30% 40%,rgba(0,0,0,.18) 0 .2cqw,transparent .3cqw) 0 0/1.6cqw 1.4cqw}
+.ps-disc{position:relative;flex:none;width:24%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .35cqw #1a1a1a;overflow:hidden}
 .ps-lab{position:absolute;inset:32%;border-radius:50%;background:#c9b48d center/cover no-repeat}
-.ps-txt{display:flex;flex-direction:column;min-width:0;line-height:1.02}
-.ps-k{font-family:'Courier New',monospace;font-weight:700;font-size:3.1cqw;letter-spacing:.12em;text-transform:uppercase;color:#c8231f}
-.ps-n{font-family:'Anton',Impact,sans-serif;font-size:5cqw;text-transform:uppercase;letter-spacing:.02em;margin:.6cqw 0;
+.ps-txt{display:flex;flex-direction:column;min-width:0;line-height:1}
+.ps-k{font-family:'Courier New',monospace;font-weight:700;font-size:2.1cqw;letter-spacing:.08em;text-transform:uppercase;color:#c8231f;white-space:nowrap}
+.ps-n{font-family:'Anton',Impact,sans-serif;font-size:3.1cqw;text-transform:uppercase;letter-spacing:.01em;margin-top:.5cqw;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.ps-s{font-size:2.8cqw;letter-spacing:.06em;text-transform:uppercase;color:#6b5a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rail .psticker,.grid .psticker{width:52%}
-.stack .psticker{top:14%;transform:rotate(-4deg)}
-.ps-k{white-space:nowrap;font-size:2.7cqw}
+.ps-s{display:none}
+.rail .psticker,.grid .psticker{width:38%}
+.rail .ps-n,.grid .ps-n{font-size:3.6cqw}.rail .ps-k,.grid .ps-k{font-size:2.5cqw}
+.stack .psticker{top:12%}
 .cover .nfs-tag{right:auto;left:6px;transform:rotate(-12deg)}
 .stack .card .nfs-tag{right:auto;left:10px}
-.ps-n{font-size:4.4cqw;-webkit-line-clamp:4}
 </style>
 </head>
 <body>
@@ -731,8 +730,8 @@ const RECORDS = [
   { artist:"Jeff Buckley", title:"You and I", year:2016, genre:"Alt Rock" },
   { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:30", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · indie exclusive", discs:"LP 1 of 5"} },
   { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", own:true, vinyl:"#9e081c", added:"2026-12-29 09:31", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · indie exclusive", discs:"LPs 2–3 of 5"} },
-  { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", vinyl:"#ebe9e5", added:"2026-12-29 13:45", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM936", year:2025, edition:"Numero reissue", discs:"LP"} },
-  { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", vinyl:"#ebe9e5", added:"2026-12-29 13:46", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM937", year:2025, edition:"Numero reissue", discs:"2xLP"} },
+  { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", vinyl:"#ebe9e5", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM936", year:2025, edition:"Numero reissue", discs:"LP"} },
+  { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", vinyl:"#ebe9e5", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM937", year:2025, edition:"Numero reissue", discs:"2xLP"} },
   { artist:"Jejune", title:"R.I.P.", year:2000, type:"CP", genre:"Emo", cover:"covers/jejune-rip.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:32", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · first time on vinyl", discs:"LPs 4–5 of 5"} },
   { artist:"Joy Division", title:"Unknown Pleasures", year:1979, genre:"Post-Punk" },
   { artist:"julie", title:"my anti-aircraft friend", year:2024, genre:"Shoegaze" },
@@ -964,8 +963,6 @@ const RECORDS = [
 // Swap these out whenever. Use "Artist — Title" exactly as the record is listed;
 // they get an ARRIVING SOON tag in the bins and open when clicked.
 const ARRIVING = [
-  "Jejune — Junk [White Vinyl]",
-  "Jejune — This Afternoon's Malady [White Vinyl]",
   "Juno Togiak — Dead Cold, a Liar",
   "Korn — Life Is Peachy",
   "The Breeders — Last Splash",
@@ -2543,7 +2540,7 @@ const SAVED_COVERS = {
           ${info.mbid ? `<a href="https://musicbrainz.org/release-group/${info.mbid}" target="_blank" rel="noopener">MusicBrainz</a>` : ""}
           ${info.apple?.url ? `<a href="${esc(info.apple.url)}" target="_blank" rel="noopener">Apple Music</a>` : ""}
         </div>`;
-      const sw = `<div class="k" style="margin-top:2px">Colors pulled from the cover</div><div class="swatches">${(current._colors || []).map(x => `<i style="background:${x}"></i>`).join("")}</div>`;
+      const sw = "";
       if (v.length) {
         const first = v[0];
         const variants = [...new Set(v.map(x => x.note).filter(n => /\b(colou?red|clear|splatter|marbled?|red|blue|green|white|pink|purple|yellow|orange|gold|silver|smoke|transparent|translucent|picture disc|vinyl variant|swirl|galaxy|black ice|half)\b/i.test(n)))].slice(0, 8);
@@ -2561,7 +2558,7 @@ const SAVED_COVERS = {
           ${v.length > 6 ? `<p class="muted" style="margin-top:6px">+ ${v.length - 6} more on Discogs / MusicBrainz</p>` : ""}
           ${links}`;
       } else {
-        vi.innerHTML = `<p class="muted">No vinyl pressings catalogued yet.</p>${sw}${links}`;
+        vi.innerHTML = links;
       }
     });
   }
