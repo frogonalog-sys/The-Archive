@@ -426,6 +426,31 @@ section.bin-sec .shead{position:relative;padding-top:20px}
 .station .np .k{display:none}
 .display .np{order:-1}
 @media (max-width:720px){.station{grid-template-columns:1fr;padding:30px 18px 56px;gap:26px}.station::before{left:40%}.station .deck{margin-bottom:0}.stand{width:min(240px,80%)}}
+
+/* ---------- pressing card ---------- */
+.pchip{display:inline-flex;align-items:center;gap:6px;margin:3px 0 1px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a2e}
+.pchip i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.pcard{position:relative;display:flex;align-items:center;gap:16px;margin:18px 0 6px;padding:14px 18px 14px 16px;
+  background:#fbf5e6 linear-gradient(180deg,rgba(255,255,255,.5),rgba(0,0,0,.02));border:1px solid #d9c9a6;border-radius:4px;
+  box-shadow:0 6px 16px rgba(60,40,15,.12);color:#2b2016}
+.pcard::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:6px;background:radial-gradient(circle at 0 50%,transparent 3px,#fbf5e6 3.5px) 0 0/6px 12px repeat-y}
+.pc-disc{position:relative;flex:none;width:86px;height:86px;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.35);overflow:hidden}
+.pc-g{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);opacity:.6}
+.pc-l{position:absolute;inset:33%;border-radius:50%;background:#c9b48d center/cover no-repeat;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.pc-body{flex:1;min-width:0}
+.pc-k{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#a0783c}
+.pc-name{font-family:var(--display);font-weight:700;font-size:26px;line-height:1.05;margin:2px 0 8px}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:13px}
+.pcard dt{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a7a62;padding-top:2px}
+.pcard dd{margin:0}
+.pc-stub{align-self:stretch;writing-mode:vertical-rl;transform:rotate(180deg);border-left:1px dashed #cbb68e;padding-left:10px;margin-left:4px;
+  font-family:'Courier New',monospace;font-size:11px;letter-spacing:.2em;color:#8a6838;text-align:center}
+.pc-stub:empty{display:none}
+.pcard.mini{margin:12px auto 0;padding:8px 12px;gap:10px;max-width:260px;background:#f3e7cf;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.pcard.mini .pc-disc{width:38px;height:38px}
+.pcard.mini .pc-name{font-size:16px;margin:0}
+.pcard.mini .pc-stub{font-size:9px;padding-left:7px}
+.ptag:empty{display:none}
 </style>
 </head>
 <body>
@@ -450,6 +475,10 @@ section.bin-sec .shead{position:relative;padding-top:20px}
      own: true          → you actually own it: gets a NOT FOR SALE sticker and goes on the
                           Not For Sale wall behind the counter (black vinyl + its real label unless
                           you give it a vinyl / vinylImg pressing)
+     pressing: {name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM936", year:2025, edition:"…", discs:"2xLP"}
+                        → the pressing card (any field can be left out). The same album can be listed more
+                          than once as long as each copy has a different pressing name. In ARRIVING, point at a
+                          specific pressing with "Artist — Title [Pressing name]".
      added: "2026-11-25" → the day you added it — the 10 newest show up in New Arrivals
      pick: "…"          → a one-line note for the Staff Picks card (only shows on ★ favorites)
 
@@ -458,7 +487,7 @@ section.bin-sec .shead{position:relative;padding-top:20px}
    ===================================================================== */
 const RECORDS = [
   // A
-  { artist:"Acid Bath", title:"When the Kite String Pops", year:1994, genre:"Sludge Metal", own:true, vinylImg:"vinyl/acid-bath-kite-string.jpg" },
+  { artist:"Acid Bath", title:"When the Kite String Pops", year:1994, genre:"Sludge Metal", own:true, vinylImg:"vinyl/acid-bath-kite-string.jpg", pressing:{color:"Red & blue marble", discs:"2xLP"} },
   { artist:"Acid Bath", title:"Paegan Terrorism Tactics", year:1996, genre:"Sludge Metal" },
   { artist:"Arranged in April", title:"Rooted in Desire", year:2025, genre:"Alt Rock" },
   { artist:"Alex G", title:"Trick", year:2012, genre:"Indie Rock" },
@@ -477,7 +506,7 @@ const RECORDS = [
   { artist:"Arctic Monkeys", title:"The Car", year:2022, genre:"Indie Rock", own:true, labelImg:"labels/arctic-monkeys-the-car.jpg" },
   // B
   { artist:"Bad Brains", title:"Bad Brains", year:1982, genre:"Hardcore Punk" },
-  { artist:"beabadoobee", title:"Beatopia", year:2022, genre:"Indie Rock", own:true, vinyl:"rgba(178,198,156,.92)", labelImg:"labels/beabadoobee-beatopia.jpg" },
+  { artist:"beabadoobee", title:"Beatopia", year:2022, genre:"Indie Rock", own:true, vinyl:"rgba(178,198,156,.92)", labelImg:"labels/beabadoobee-beatopia.jpg", pressing:{color:"Translucent mint green", label:"Dirty Hit", year:2022} },
   { artist:"Beach House", title:"Teen Dream", year:2010, genre:"Dream Pop" },
   { artist:"Buzzov•en", title:"...At a Loss", year:1998, genre:"Sludge Metal" },
   { artist:"The Beatles", title:"Please Please Me", year:1963, genre:"Pop Rock" },
@@ -542,7 +571,7 @@ const RECORDS = [
   { artist:"The Cranberries", title:"Everybody Else Is Doing It, So Why Can't We?", year:1993, genre:"Alt Rock" },
   { artist:"The Cranberries", title:"No Need to Argue", year:1994, genre:"Alt Rock" },
   { artist:"Crowbar", title:"Odd Fellows Rest", year:1998, genre:"Sludge Metal" },
-  { artist:"Crowbar", title:"Sonic Excess in Its Purest Form", year:2001, genre:"Sludge Metal", own:true, vinylImg:"vinyl/crowbar-sonic-excess.jpg", labelImg:"labels/crowbar-sonic-excess.jpg" },
+  { artist:"Crowbar", title:"Sonic Excess in Its Purest Form", year:2001, genre:"Sludge Metal", own:true, vinylImg:"vinyl/crowbar-sonic-excess.jpg", labelImg:"labels/crowbar-sonic-excess.jpg", pressing:{color:"Blue & black marble", discs:"2xLP"} },
   { artist:"Crowbar", title:"Crowbar", year:1993, genre:"Sludge Metal" },
   { artist:"Crowbar", title:"Time Heals Nothing", year:1995, genre:"Sludge Metal" },
   { artist:"The Cure", title:"Three Imaginary Boys", year:1979, genre:"Post-Punk" },
@@ -558,7 +587,7 @@ const RECORDS = [
   // D
   { artist:"David Bowie", title:"Hunky Dory", year:1971, genre:"Glam Rock" },
   { artist:"David Bowie", title:"The Rise and Fall of Ziggy Stardust and the Spiders from Mars", year:1972, genre:"Glam Rock" },
-  { artist:"Dazey and the Scouts", title:"Maggot", year:2017, genre:"Punk", own:true, vinylImg:"vinyl/dazey-maggot.jpg", labelImg:"labels/dazey-maggot.jpg" },
+  { artist:"Dazey and the Scouts", title:"Maggot", year:2017, genre:"Punk", own:true, vinylImg:"vinyl/dazey-maggot.jpg", labelImg:"labels/dazey-maggot.jpg", pressing:{color:"Baby blue & pink split"} },
   { artist:"Dead Kennedys", title:"Fresh Fruit for Rotting Vegetables", year:1980, genre:"Hardcore Punk" },
   { artist:"Dead Kennedys", title:"Frankenchrist", year:1985, genre:"Hardcore Punk" },
   { artist:"Dead Kennedys", title:"Give Me Convenience or Give Me Death", year:1987, type:"CP", genre:"Hardcore Punk" },
@@ -611,14 +640,14 @@ const RECORDS = [
   { artist:"Free Kitten", title:"Nice Ass", year:1995, genre:"Noise Rock" },
   { artist:"Fugazi", title:"13 Songs", year:1989, genre:"Post-Hardcore" },
   { artist:"Fugazi", title:"The Argument", year:2001, genre:"Post-Hardcore" },
-  { artist:"Fleshwater", title:"We're Not Here to Be Loved", year:2022, genre:"Alt Metal", own:true, vinylImg:"vinyl/fleshwater-were-not-here-to-be-loved.jpg", labelImg:"labels/fleshwater-were-not-here-to-be-loved.jpg" },
-  { artist:"Fleshwater", title:"2000: In Search of the Endless Sky", year:2025, genre:"Alt Metal", cover:"https://coverartarchive.org/release/13923c14-4327-470f-acc2-7ffd761618ac/42623322359-500.jpg", vinylImg:"vinyl/fleshwater-2000.jpg", own:true },
+  { artist:"Fleshwater", title:"We're Not Here to Be Loved", year:2022, genre:"Alt Metal", own:true, vinylImg:"vinyl/fleshwater-were-not-here-to-be-loved.jpg", labelImg:"labels/fleshwater-were-not-here-to-be-loved.jpg", pressing:{color:"Clear with black smoke marble"} },
+  { artist:"Fleshwater", title:"2000: In Search of the Endless Sky", year:2025, genre:"Alt Metal", cover:"https://coverartarchive.org/release/13923c14-4327-470f-acc2-7ffd761618ac/42623322359-500.jpg", vinylImg:"vinyl/fleshwater-2000.jpg", own:true, pressing:{color:"Maroon & cream pinwheel"} },
   // G
   { artist:"The Garden", title:"haha", year:2015, genre:"Punk" },
   { artist:"The Garden", title:"Mirror Might Steal Your Charm", year:2018, genre:"Punk", own:true, labelImg:"labels/the-garden-mirror-might-steal-your-charm.jpg" },
   { artist:"The Garden", title:"Kiss My Super Bowl Ring", year:2020, genre:"Punk" },
   { artist:"The Garden", title:"HORSESHIT ON ROUTE 66", year:2022, genre:"Punk" },
-  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg", labelImg:"labels/the-garden-bootleg.jpg", own:true, added:"2026-12-25 00:00" },
+  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg", labelImg:"labels/the-garden-bootleg.jpg", own:true, added:"2026-12-25 00:00", pressing:{color:"Pink & white marble"} },
   // H
   { artist:"Hole", title:"Celebrity Skin", year:1998, genre:"Alt Rock" },
   // K
@@ -653,7 +682,7 @@ const RECORDS = [
   { artist:"Helmet", title:"Betty", year:1994, genre:"Alt Metal" },
   { artist:"Hole", title:"Live Through This", year:1994, genre:"Alt Rock" },
   { artist:"Holidays in United States", title:"Holidays in United States", year:2024, genre:"Emo" },
-  { artist:"Holidays in United States", title:"How to Count to Five", year:2026, genre:"Emo", own:true, vinyl:"radial-gradient(circle at 34% 28%, rgba(255,255,255,.97), rgba(248,248,245,.9) 45%, rgba(236,236,232,.84))", labelImg:"labels/hius-how-to-count-to-five.jpg" },
+  { artist:"Holidays in United States", title:"How to Count to Five", year:2026, genre:"Emo", own:true, vinyl:"radial-gradient(circle at 34% 28%, rgba(255,255,255,.97), rgba(248,248,245,.9) 45%, rgba(236,236,232,.84))", labelImg:"labels/hius-how-to-count-to-five.jpg", pressing:{color:"Translucent white", label:"Heartfelt Records"} },
   { artist:"Hombres G", title:"Hombres G", year:1985, genre:"Rock en Español" },
   { artist:"Hombres G", title:"La cagaste... Burt Lancaster", year:1986, genre:"Rock en Español" },
   { artist:"Hombres G", title:"Estamos locos... ¿o qué?", year:1987, genre:"Rock en Español" },
@@ -665,7 +694,7 @@ const RECORDS = [
   { artist:"Hong Kong Fuck You", title:"1978-1981", year:2024, type:"EP", genre:"Powerviolence" },
   { artist:"Hum", title:"You'd Prefer an Astronaut", year:1995, genre:"Alt Rock" },
   { artist:"Ill Niño", title:"Revolution Revolución", year:2001, genre:"Nu Metal" },
-  { artist:"Indigo De Souza", title:"I Love My Mom", year:2018, genre:"Indie Rock", own:true, vinylImg:"vinyl/indigo-i-love-my-mom.jpg", labelImg:"labels/indigo-i-love-my-mom.jpg" },
+  { artist:"Indigo De Souza", title:"I Love My Mom", year:2018, genre:"Indie Rock", own:true, vinylImg:"vinyl/indigo-i-love-my-mom.jpg", labelImg:"labels/indigo-i-love-my-mom.jpg", pressing:{name:"Rose Quartz", color:"Pink & white marble"} },
   { artist:"Interpol", title:"Turn On the Bright Lights", year:2002, genre:"Post-Punk" },
   { artist:"Interpol", title:"Antics", year:2004, genre:"Post-Punk" },
   { artist:"Interpol", title:"Our Love to Admire", year:2007, genre:"Post-Punk" },
@@ -674,9 +703,11 @@ const RECORDS = [
   { artist:"Jeff Buckley", title:"Grace", year:1994, genre:"Alt Rock" },
   { artist:"Jeff Buckley", title:"Sketches for My Sweetheart the Drunk", year:1998, genre:"Alt Rock" },
   { artist:"Jeff Buckley", title:"You and I", year:2016, genre:"Alt Rock" },
-  { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:30" },
-  { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", own:true, vinyl:"#9e081c", added:"2026-12-29 09:31" },
-  { artist:"Jejune", title:"R.I.P.", year:2000, type:"CP", genre:"Emo", cover:"covers/jejune-rip.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:32" },
+  { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:30", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · indie exclusive", discs:"LP 1 of 5"} },
+  { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", own:true, vinyl:"#9e081c", added:"2026-12-29 09:31", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · indie exclusive", discs:"LPs 2–3 of 5"} },
+  { artist:"Jejune", title:"Junk", year:1997, genre:"Emo", cover:"https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/19/59/33/1959335f-27e3-22cb-ccc0-6fa0ff107e5e/55920.jpg/600x600bb.jpg", vinyl:"#ebe9e5", added:"2026-12-29 13:45", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM936", year:2025, edition:"Numero reissue", discs:"LP"} },
+  { artist:"Jejune", title:"This Afternoon's Malady", year:1998, genre:"Emo", vinyl:"#ebe9e5", added:"2026-12-29 13:46", pressing:{name:"White Vinyl", color:"Opaque white", label:"Numero Group", cat:"NUM937", year:2025, edition:"Numero reissue", discs:"2xLP"} },
+  { artist:"Jejune", title:"R.I.P.", year:2000, type:"CP", genre:"Emo", cover:"covers/jejune-rip.jpg", own:true, vinyl:"#9e081c", added:"2026-12-29 09:32", pressing:{name:"Heart of Desire", color:"Opaque red", label:"Numero Group", cat:"NUM233", year:2026, edition:"Wait a Lifetime 5xLP box set · first time on vinyl", discs:"LPs 4–5 of 5"} },
   { artist:"Joy Division", title:"Unknown Pleasures", year:1979, genre:"Post-Punk" },
   { artist:"julie", title:"my anti-aircraft friend", year:2024, genre:"Shoegaze" },
   { artist:"The Killers", title:"Hot Fuss", year:2004, genre:"Indie Rock" },
@@ -704,7 +735,7 @@ const RECORDS = [
   { artist:"Hong Kong Fuck You", title:"8 Years of Violent Audio Terrorism!", year:2025, type:"CP", genre:"Powerviolence" },
   { artist:"Kind of Like Spitting", title:"Nothing Makes Sense Without It", year:2000, genre:"Emo" },
   // M
-  { artist:"Juno Togiak", title:"Dead Cold, a Liar", year:2026, genre:"Emo", cover:"https://coverartarchive.org/release/05d93a0d-c909-4e13-9e87-07ff08eac518/46576611839-500.jpg", added:"2026-12-26 03:35", vinylImg:"vinyl/juno-togiak-dead-cold-a-liar.jpg", labelImg:"labels/juno-togiak-dead-cold-a-liar.jpg" },
+  { artist:"Juno Togiak", title:"Dead Cold, a Liar", year:2026, genre:"Emo", cover:"https://coverartarchive.org/release/05d93a0d-c909-4e13-9e87-07ff08eac518/46576611839-500.jpg", added:"2026-12-26 03:35", vinylImg:"vinyl/juno-togiak-dead-cold-a-liar.jpg", labelImg:"labels/juno-togiak-dead-cold-a-liar.jpg", pressing:{color:"Smoky blue marble", label:"Devil Dog", cat:"DD-010", year:2026} },
   { artist:"Neutral Milk Hotel", title:"In the Aeroplane Over the Sea", year:1998, genre:"Indie Folk", added:"2026-11-25 01:05" },
   { artist:"Tame Impala", title:"Lonerism", year:2012, genre:"Psychedelic Rock", added:"2026-11-25 00:10" },
   { artist:"Tame Impala", title:"Currents", year:2015, genre:"Psychedelic Rock", added:"2026-11-25 00:10" },
@@ -732,7 +763,7 @@ const RECORDS = [
   { artist:"Unwound", title:"The Future of What", year:1995, genre:"Post-Hardcore", added:"2026-11-25 00:10" },
   { artist:"Unwound", title:"Repetition", year:1996, genre:"Post-Hardcore", added:"2026-11-25 00:10" },
   { artist:"The Used", title:"The Used", year:2002, genre:"Emo", added:"2026-11-25 00:10" },
-  { artist:"Vein.fm", title:"Errorzone", year:2018, genre:"Metallic Hardcore", added:"2026-11-25 00:10", vinylImg:"vinyl/vein-errorzone.jpg" },
+  { artist:"Vein.fm", title:"Errorzone", year:2018, genre:"Metallic Hardcore", added:"2026-11-25 00:10", vinylImg:"vinyl/vein-errorzone.jpg", pressing:{color:"Blue & white with purple splatter", label:"Closed Casket Activities"} },
   { artist:"The Velvet Underground", title:"The Velvet Underground & Nico", year:1967, genre:"Art Rock", added:"2026-11-25 00:10" },
   { artist:"vs self", title:"Everything Seems Better Now", year:2020, genre:"Screamo", added:"2026-11-25 00:10" },
   { artist:"Weezer", title:"Weezer", year:1994, genre:"Alt Rock", added:"2026-11-25 00:10" },
@@ -880,7 +911,7 @@ const RECORDS = [
   { artist:"My Bloody Valentine", title:"Loveless", year:1991, genre:"Shoegaze" },
   { artist:"My Bloody Valentine", title:"m b v", year:2013, genre:"Shoegaze" },
   // P
-  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg", own:true, added:"2026-12-25 00:01" },
+  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg", own:true, added:"2026-12-25 00:01", pressing:{color:"Dark red marble"} },
   { artist:"A Perfect Circle", title:"Mer de Noms", year:2000, genre:"Alt Metal" },
   { artist:"A Perfect Circle", title:"Thirteenth Step", year:2003, genre:"Alt Metal" },
   // R
@@ -907,6 +938,8 @@ const RECORDS = [
 // Swap these out whenever. Use "Artist — Title" exactly as the record is listed;
 // they get an ARRIVING SOON tag in the bins and open when clicked.
 const ARRIVING = [
+  "Jejune — Junk [White Vinyl]",
+  "Jejune — This Afternoon's Malady [White Vinyl]",
   "Juno Togiak — Dead Cold, a Liar",
   "Korn — Life Is Peachy",
   "The Breeders — Last Splash",
@@ -1856,6 +1889,7 @@ const SAVED_COVERS = {
   const norm = s => strip(s).toLowerCase().replace(/[^a-z0-9]/g, "");
   const slug = s => "S-" + norm(s || "x");
   const keyOf = r => r.artist + " — " + r.title;
+  const pkOf = r => keyOf(r) + (r.pressing && r.pressing.name ? " [" + r.pressing.name + "]" : "");
   const $ = id => document.getElementById(id);
 
   // each artist gets one home bin: hand-placed, or whichever bin most of their genre tags point to
@@ -1989,13 +2023,14 @@ const SAVED_COVERS = {
     el.innerHTML = `
       <div class="cover">
         ${r.fav ? '<div class="star">★</div>' : ""}
-        ${r.own ? '<div class="nfs-tag">ASK AT<br>THE<br>COUNTER</div>' : (ORDERED.has(keyOf(r)) ? '<div class="ord-tag">ARRIVING SOON</div>' : "")}
+        ${r.own ? '<div class="nfs-tag">ASK AT<br>THE<br>COUNTER</div>' : (ORDERED.has(pkOf(r)) ? '<div class="ord-tag">ARRIVING SOON</div>' : "")}
         <div class="ph"><div class="pa">${esc(r.artist)}</div><div class="pt">${esc(r.title)}</div></div>
         <img alt="" loading="lazy" decoding="async">
       </div>
       <div class="meta">
         <div class="artist">${esc(r.artist)}</div>
         <div class="title">${esc(r.title)}</div>
+        ${r.pressing ? `<div class="pchip"><i style="background:${pressSwatch(r)}"></i>${esc(r.pressing.name || r.pressing.color || "")}</div>` : ""}
         <div class="yr"><span>${esc(r.year || "—")}</span>${r.genre ? `<span class="dot">·</span><button type="button" class="genre" data-tag="${esc(r.genre)}" title="See every ${esc(r.genre)} record">${esc(r.genre)}</button>` : ""}${r.type !== "LP" ? `<span class="tag">${TYPE_LABEL[r.type] || esc(r.type)}</span>` : ""}</div>
       </div>`;
     const known = coverOf(r);
@@ -2214,7 +2249,7 @@ const SAVED_COVERS = {
       const st = document.createElement("div"); st.className = "station";
       st.innerHTML = `<div class="deck"><div class="plinth"><div class="platter"><div class="tt-disc"><div class="g"></div><div class="lb"></div><div class="hl"></div><div class="sh"></div></div></div>
           <div class="arm"><div class="pivot"></div><div class="rod"></div><div class="head"></div></div><div class="knob"></div><div class="led"></div></div></div>
-        <div class="display"><div class="stand"><div class="sleeve"><img alt=""><div class="gloss"></div></div><div class="ledge"><span class="plaque">NOW PLAYING</span></div></div>
+        <div class="display"><div class="stand"><div class="sleeve"><img alt=""><div class="gloss"></div></div><div class="ledge"><span class="plaque">NOW PLAYING</span></div><div class="ptag"></div></div>
           <div class="np"><div class="np-t"></div><div class="np-a"></div><div class="np-m"></div>
           <div class="np-b"><button type="button" class="np-prev" aria-label="previous">‹</button><button type="button" class="np-open">See the record</button><button type="button" class="np-next" aria-label="next">›</button></div></div></div>
         <div class="counter-top"></div>`;
@@ -2234,6 +2269,7 @@ const SAVED_COVERS = {
         const sv = st.querySelector(".sleeve img"); const cu = coverOf(r);
         if (cu) sv.src = cu; else findCover(r).then(u => { if (u && owned[cur] === r) sv.src = u; }).catch(() => {});
         sv.alt = r.title;
+        st.querySelector(".ptag").innerHTML = r.pressing ? pressingCard(r, true) : "";
         st.querySelector(".np-t").textContent = r.title;
         st.querySelector(".np-a").textContent = r.artist;
         st.querySelector(".np-m").textContent = [r.year, r.genre].filter(Boolean).join(" · ");
@@ -2261,13 +2297,31 @@ const SAVED_COVERS = {
     }
     // Arriving Soon: a simple row of covers
     {
-      const byKey = {}; data.forEach(r => byKey[keyOf(r)] = r);
+      const byKey = {}; data.forEach(r => { byKey[pkOf(r)] = r; if (!byKey[keyOf(r)]) byKey[keyOf(r)] = r; });
       const list = ARRIVING.map(x => x.trim()).filter(Boolean);
       const m = mk("Arriving Soon", "");
       const rail = document.createElement("div"); rail.className = "rail";
       list.forEach(k => { const r = byKey[k]; if (r) rail.appendChild(card(r)); });
       m.appendChild(rail);
     }
+  }
+  function pressSwatch(r) {
+    if (r.vinylImg) return `#111 url('${r.vinylImg}') center/cover`;
+    return r.vinyl ? (VCOL[r.vinyl] || r.vinyl) : "#111";
+  }
+  function pressingCard(r, mini) {
+    const p = r.pressing || {}; const L = labelOf(r);
+    const lab = L ? L.img : (coverOf(r) || "");
+    const rows = [["Color", p.color], ["Label", [p.label, p.cat].filter(Boolean).join(" · ")], ["Pressed", p.year], ["Edition", p.edition], ["Format", p.discs]].filter(x => x[1]);
+    return `<div class="pcard${mini ? " mini" : ""}">
+      <div class="pc-disc" style="background:${pressSwatch(r)}"><span class="pc-g"></span><span class="pc-l" style="background-image:url('${esc(lab)}')"></span></div>
+      <div class="pc-body">
+        <div class="pc-k">${r.own ? "My pressing" : "Pressing"}</div>
+        <div class="pc-name">${esc(p.name || p.color || "Colored vinyl")}</div>
+        ${mini ? "" : `<dl>${rows.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>`}
+      </div>
+      <div class="pc-stub">${esc((p.cat || p.year || "").toString())}</div>
+    </div>`;
   }
   function labelOf(r) { return r.labelImg ? {img:r.labelImg, zoom:1} : (typeof SAVED_LABELS !== "undefined" && SAVED_LABELS[keyOf(r)]) || null; }
   function isClear(r) { return /clear|smoke|rgba/.test(r.vinyl || ""); }
@@ -2413,8 +2467,9 @@ const SAVED_COVERS = {
         <span class="pill">${esc(TYPE_LONG[r.type] || r.type)}</span>
         ${r.fav ? `<span class="pill fav">★ Favorite</span>` : ""}
         ${r.own ? `<span class="pill nfs">Behind the counter · mine</span>` : ""}
-        ${!r.own && ORDERED.has(keyOf(r)) ? `<span class="pill ord">Arriving soon</span>` : ""}
+        ${!r.own && ORDERED.has(pkOf(r)) ? `<span class="pill ord">Arriving soon</span>` : ""}
       </div>
+      ${r.pressing ? pressingCard(r) : ""}
       <h3>Release</h3><div id="m-release" class="loading">Looking it up…</div>
       <h3>Tracklist</h3><div id="m-tracks" class="loading">Loading tracks…</div>
       <h3>On Vinyl</h3><div id="m-vinylinfo" class="loading">Finding pressings…</div>
