@@ -451,6 +451,27 @@ section.bin-sec .shead{position:relative;padding-top:20px}
 .pcard.mini .pc-name{font-size:16px;margin:0}
 .pcard.mini .pc-stub{font-size:9px;padding-left:7px}
 .ptag:empty{display:none}
+
+/* ---------- pressing names in caps ---------- */
+.pc-name,.pchip{text-transform:uppercase}
+.pc-name{letter-spacing:.02em}
+/* ---------- pressing sticker on covers (hype-sticker style) ---------- */
+.cover{container-type:inline-size}
+.psticker{position:absolute;right:5%;top:50%;z-index:4;width:46%;transform:translateY(-30%) rotate(-4deg);
+  display:flex;align-items:center;gap:5%;padding:4.2% 5% 4.2% 4.2%;border-radius:6cqw;
+  background:linear-gradient(160deg,#fff9e8,#f2e3c0);color:#1d1712;
+  box-shadow:0 1.2cqw 2.6cqw rgba(0,0,0,.45),inset 0 0 0 .7cqw #1d1712,inset 0 0 0 1.3cqw #f4d03f;
+  pointer-events:none}
+.psticker::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.55) 0 18%,transparent 30% 100%);mix-blend-mode:screen}
+.ps-disc{position:relative;flex:none;width:30%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .5cqw #1d1712,0 .8cqw 1.4cqw rgba(0,0,0,.35);overflow:hidden}
+.ps-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.18) 0 .3cqw,transparent .3cqw .9cqw)}
+.ps-lab{position:absolute;inset:32%;border-radius:50%;background:#c9b48d center/cover no-repeat}
+.ps-txt{display:flex;flex-direction:column;min-width:0;line-height:1.02}
+.ps-k{font-family:'Courier New',monospace;font-weight:700;font-size:3.1cqw;letter-spacing:.12em;text-transform:uppercase;color:#c8231f}
+.ps-n{font-family:'Anton',Impact,sans-serif;font-size:5cqw;text-transform:uppercase;letter-spacing:.02em;margin:.6cqw 0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ps-s{font-size:2.8cqw;letter-spacing:.06em;text-transform:uppercase;color:#6b5a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .psticker,.grid .psticker{width:52%}
 </style>
 </head>
 <body>
@@ -487,7 +508,7 @@ section.bin-sec .shead{position:relative;padding-top:20px}
    ===================================================================== */
 const RECORDS = [
   // A
-  { artist:"Acid Bath", title:"When the Kite String Pops", year:1994, genre:"Sludge Metal", own:true, vinylImg:"vinyl/acid-bath-kite-string.jpg", pressing:{color:"Red & blue marble", discs:"2xLP"} },
+  { artist:"Acid Bath", title:"When the Kite String Pops", year:1994, genre:"Sludge Metal", own:true, vinylImg:"vinyl/acid-bath-kite-string.jpg", pressing:{name:"2025 Blue + Red Swirl", color:"Blue & red swirl", year:2025, discs:"2xLP"} },
   { artist:"Acid Bath", title:"Paegan Terrorism Tactics", year:1996, genre:"Sludge Metal" },
   { artist:"Arranged in April", title:"Rooted in Desire", year:2025, genre:"Alt Rock" },
   { artist:"Alex G", title:"Trick", year:2012, genre:"Indie Rock" },
@@ -506,7 +527,7 @@ const RECORDS = [
   { artist:"Arctic Monkeys", title:"The Car", year:2022, genre:"Indie Rock", own:true, labelImg:"labels/arctic-monkeys-the-car.jpg" },
   // B
   { artist:"Bad Brains", title:"Bad Brains", year:1982, genre:"Hardcore Punk" },
-  { artist:"beabadoobee", title:"Beatopia", year:2022, genre:"Indie Rock", own:true, vinyl:"rgba(178,198,156,.92)", labelImg:"labels/beabadoobee-beatopia.jpg", pressing:{color:"Translucent mint green", label:"Dirty Hit", year:2022} },
+  { artist:"beabadoobee", title:"Beatopia", year:2022, genre:"Indie Rock", own:true, vinyl:"rgba(178,198,156,.92)", labelImg:"labels/beabadoobee-beatopia.jpg", pressing:{name:"Coke Bottle Clear", color:"Translucent mint green", label:"Dirty Hit", year:2022} },
   { artist:"Beach House", title:"Teen Dream", year:2010, genre:"Dream Pop" },
   { artist:"Buzzov•en", title:"...At a Loss", year:1998, genre:"Sludge Metal" },
   { artist:"The Beatles", title:"Please Please Me", year:1963, genre:"Pop Rock" },
@@ -571,7 +592,7 @@ const RECORDS = [
   { artist:"The Cranberries", title:"Everybody Else Is Doing It, So Why Can't We?", year:1993, genre:"Alt Rock" },
   { artist:"The Cranberries", title:"No Need to Argue", year:1994, genre:"Alt Rock" },
   { artist:"Crowbar", title:"Odd Fellows Rest", year:1998, genre:"Sludge Metal" },
-  { artist:"Crowbar", title:"Sonic Excess in Its Purest Form", year:2001, genre:"Sludge Metal", own:true, vinylImg:"vinyl/crowbar-sonic-excess.jpg", labelImg:"labels/crowbar-sonic-excess.jpg", pressing:{color:"Blue & black marble", discs:"2xLP"} },
+  { artist:"Crowbar", title:"Sonic Excess in Its Purest Form", year:2001, genre:"Sludge Metal", own:true, vinylImg:"vinyl/crowbar-sonic-excess.jpg", labelImg:"labels/crowbar-sonic-excess.jpg", pressing:{name:"Galaxy and Aqua Vinyl", color:"Aqua with black galaxy swirl", discs:"2xLP"} },
   { artist:"Crowbar", title:"Crowbar", year:1993, genre:"Sludge Metal" },
   { artist:"Crowbar", title:"Time Heals Nothing", year:1995, genre:"Sludge Metal" },
   { artist:"The Cure", title:"Three Imaginary Boys", year:1979, genre:"Post-Punk" },
@@ -587,7 +608,7 @@ const RECORDS = [
   // D
   { artist:"David Bowie", title:"Hunky Dory", year:1971, genre:"Glam Rock" },
   { artist:"David Bowie", title:"The Rise and Fall of Ziggy Stardust and the Spiders from Mars", year:1972, genre:"Glam Rock" },
-  { artist:"Dazey and the Scouts", title:"Maggot", year:2017, genre:"Punk", own:true, vinylImg:"vinyl/dazey-maggot.jpg", labelImg:"labels/dazey-maggot.jpg", pressing:{color:"Baby blue & pink split"} },
+  { artist:"Dazey and the Scouts", title:"Maggot", year:2017, genre:"Punk", own:true, vinylImg:"vinyl/dazey-maggot.jpg", labelImg:"labels/dazey-maggot.jpg", pressing:{name:"Hot Pink / Baby Blue Split", color:"Half hot pink, half baby blue"} },
   { artist:"Dead Kennedys", title:"Fresh Fruit for Rotting Vegetables", year:1980, genre:"Hardcore Punk" },
   { artist:"Dead Kennedys", title:"Frankenchrist", year:1985, genre:"Hardcore Punk" },
   { artist:"Dead Kennedys", title:"Give Me Convenience or Give Me Death", year:1987, type:"CP", genre:"Hardcore Punk" },
@@ -640,14 +661,14 @@ const RECORDS = [
   { artist:"Free Kitten", title:"Nice Ass", year:1995, genre:"Noise Rock" },
   { artist:"Fugazi", title:"13 Songs", year:1989, genre:"Post-Hardcore" },
   { artist:"Fugazi", title:"The Argument", year:2001, genre:"Post-Hardcore" },
-  { artist:"Fleshwater", title:"We're Not Here to Be Loved", year:2022, genre:"Alt Metal", own:true, vinylImg:"vinyl/fleshwater-were-not-here-to-be-loved.jpg", labelImg:"labels/fleshwater-were-not-here-to-be-loved.jpg", pressing:{color:"Clear with black smoke marble"} },
-  { artist:"Fleshwater", title:"2000: In Search of the Endless Sky", year:2025, genre:"Alt Metal", cover:"https://coverartarchive.org/release/13923c14-4327-470f-acc2-7ffd761618ac/42623322359-500.jpg", vinylImg:"vinyl/fleshwater-2000.jpg", own:true, pressing:{color:"Maroon & cream pinwheel"} },
+  { artist:"Fleshwater", title:"We're Not Here to Be Loved", year:2022, genre:"Alt Metal", own:true, vinylImg:"vinyl/fleshwater-were-not-here-to-be-loved.jpg", labelImg:"labels/fleshwater-were-not-here-to-be-loved.jpg", pressing:{name:"Yellow / Black Marble", color:"Clear with yellow & black marble", label:"Closed Casket Activities", cat:"CLCR107"} },
+  { artist:"Fleshwater", title:"2000: In Search of the Endless Sky", year:2025, genre:"Alt Metal", cover:"https://coverartarchive.org/release/13923c14-4327-470f-acc2-7ffd761618ac/42623322359-500.jpg", vinylImg:"vinyl/fleshwater-2000.jpg", own:true, pressing:{name:"Pinwheel Tour Exclusive", color:"Maroon & cream pinwheel", edition:"Tour exclusive"} },
   // G
   { artist:"The Garden", title:"haha", year:2015, genre:"Punk" },
   { artist:"The Garden", title:"Mirror Might Steal Your Charm", year:2018, genre:"Punk", own:true, labelImg:"labels/the-garden-mirror-might-steal-your-charm.jpg" },
   { artist:"The Garden", title:"Kiss My Super Bowl Ring", year:2020, genre:"Punk" },
   { artist:"The Garden", title:"HORSESHIT ON ROUTE 66", year:2022, genre:"Punk" },
-  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg", labelImg:"labels/the-garden-bootleg.jpg", own:true, added:"2026-12-25 00:00", pressing:{color:"Pink & white marble"} },
+  { artist:"The Garden", title:"Bootleg", year:2026, genre:"Punk", cover:"https://coverartarchive.org/release/b4b7e3a2-6e6e-43ec-8794-f6bd0db8dacb/45615292831-500.jpg", vinylImg:"vinyl/the-garden-bootleg.jpg", labelImg:"labels/the-garden-bootleg.jpg", own:true, added:"2026-12-25 00:00", pressing:{name:"Frosted Pink", color:"Pink & white marble"} },
   // H
   { artist:"Hole", title:"Celebrity Skin", year:1998, genre:"Alt Rock" },
   // K
@@ -682,7 +703,7 @@ const RECORDS = [
   { artist:"Helmet", title:"Betty", year:1994, genre:"Alt Metal" },
   { artist:"Hole", title:"Live Through This", year:1994, genre:"Alt Rock" },
   { artist:"Holidays in United States", title:"Holidays in United States", year:2024, genre:"Emo" },
-  { artist:"Holidays in United States", title:"How to Count to Five", year:2026, genre:"Emo", own:true, vinyl:"radial-gradient(circle at 34% 28%, rgba(255,255,255,.97), rgba(248,248,245,.9) 45%, rgba(236,236,232,.84))", labelImg:"labels/hius-how-to-count-to-five.jpg", pressing:{color:"Translucent white", label:"Heartfelt Records"} },
+  { artist:"Holidays in United States", title:"How to Count to Five", year:2026, genre:"Emo", own:true, vinyl:"radial-gradient(circle at 34% 28%, rgba(255,255,255,.97), rgba(248,248,245,.9) 45%, rgba(236,236,232,.84))", labelImg:"labels/hius-how-to-count-to-five.jpg", pressing:{name:"Cloudy Clear", color:"Cloudy translucent white", label:"Heartfelt Records"} },
   { artist:"Hombres G", title:"Hombres G", year:1985, genre:"Rock en Español" },
   { artist:"Hombres G", title:"La cagaste... Burt Lancaster", year:1986, genre:"Rock en Español" },
   { artist:"Hombres G", title:"Estamos locos... ¿o qué?", year:1987, genre:"Rock en Español" },
@@ -911,7 +932,7 @@ const RECORDS = [
   { artist:"My Bloody Valentine", title:"Loveless", year:1991, genre:"Shoegaze" },
   { artist:"My Bloody Valentine", title:"m b v", year:2013, genre:"Shoegaze" },
   // P
-  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg", own:true, added:"2026-12-25 00:01", pressing:{color:"Dark red marble"} },
+  { artist:"Panic! at the Disco", title:"A Fever You Can't Sweat Out", year:2005, genre:"Pop Punk", cover:"covers/panic-a-fever-you-cant-sweat-out.jpg", vinylImg:"vinyl/panic-a-fever-you-cant-sweat-out.jpg", own:true, added:"2026-12-25 00:01", pressing:{name:"Ruby Black Wave Hot Topic Exclusive", color:"Ruby red with black wave", edition:"Hot Topic exclusive"} },
   { artist:"A Perfect Circle", title:"Mer de Noms", year:2000, genre:"Alt Metal" },
   { artist:"A Perfect Circle", title:"Thirteenth Step", year:2003, genre:"Alt Metal" },
   // R
@@ -2024,6 +2045,7 @@ const SAVED_COVERS = {
       <div class="cover">
         ${r.fav ? '<div class="star">★</div>' : ""}
         ${r.own ? '<div class="nfs-tag">ASK AT<br>THE<br>COUNTER</div>' : (ORDERED.has(pkOf(r)) ? '<div class="ord-tag">ARRIVING SOON</div>' : "")}
+        ${r.pressing ? pressSticker(r) : ""}
         <div class="ph"><div class="pa">${esc(r.artist)}</div><div class="pt">${esc(r.title)}</div></div>
         <img alt="" loading="lazy" decoding="async">
       </div>
@@ -2304,6 +2326,14 @@ const SAVED_COVERS = {
       list.forEach(k => { const r = byKey[k]; if (r) rail.appendChild(card(r)); });
       m.appendChild(rail);
     }
+  }
+  function pressSticker(r) {
+    const p = r.pressing, L = labelOf(r), lab = L ? L.img : "";
+    const sub = [p.label, p.cat || p.year].filter(Boolean).join(" · ") || (r.own ? "my copy" : "wanted");
+    return `<div class="psticker" title="${esc(p.name || p.color || "")}">
+      <span class="ps-disc" style="background:${pressSwatch(r)}">${lab ? `<span class="ps-lab" style="background-image:url('${esc(lab)}')"></span>` : ""}</span>
+      <span class="ps-txt"><span class="ps-k">${r.own ? "★ my pressing" : "ltd pressing"}</span><span class="ps-n">${esc(p.name || p.color || "Colored vinyl")}</span><span class="ps-s">${esc(sub)}</span></span>
+    </div>`;
   }
   function pressSwatch(r) {
     if (r.vinylImg) return `#111 url('${r.vinylImg}') center/cover`;
