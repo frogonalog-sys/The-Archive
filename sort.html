@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>alcatraz — sorting the bands</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1b2228;--panel:#242d34;--ink:#e9e4d8;--dim:#93a0a8;--cream:#efe3c4;--acc:#e8b04a;--line:#34404a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:relative;min-height:230px;display:flex;align-items:flex-end;padding:22px clamp(14px,3vw,34px);background:linear-gradient(180deg,rgba(27,34,40,.15),var(--bg) 96%),url(alcatraz-cover.jpg) center 62%/cover}
+header h1{font:400 clamp(38px,6vw,64px)/1 Anton,Impact,sans-serif;margin:0;letter-spacing:.01em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+header p{margin:6px 0 0;color:#d6dadc;max-width:60ch;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(14px,3vw,34px);position:sticky;top:0;z-index:20;background:rgba(27,34,40,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+button{font:600 14px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#5a6872}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:#1b1b1b;border-color:var(--acc)}
+.bar .sp{flex:1}.hint{color:var(--dim);font-size:13px}
+#board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding:16px clamp(14px,3vw,34px) 60px;align-items:start}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 10px 12px;transition:border-color .15s,background .15s}
+.col.over{border-color:var(--acc);background:#2c363e}
+.col h2{display:flex;gap:8px;align-items:center;margin:2px 2px 10px;font:400 22px/1.1 Anton,Impact,sans-serif;letter-spacing:.02em}
+.col h2 span.t{flex:1;outline:none;border-radius:4px;padding:2px 4px;cursor:text;-webkit-user-select:text;user-select:text}
+.col h2 span.t:focus{background:#1b2228}
+.col h2 .n{font:600 12px Inter;color:var(--dim)}
+.col h2 button{min-height:32px;padding:4px 9px;font-size:13px;color:var(--dim)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;min-height:96px}
+.tile{position:relative;cursor:grab;touch-action:none;border-radius:6px;transition:transform .12s}
+.tile img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#11161a;box-shadow:0 3px 10px rgba(0,0,0,.4);pointer-events:none}
+.tile b{display:block;font-size:11.5px;line-height:1.2;margin-top:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile i{position:absolute;top:4px;right:4px;font:700 10px Inter;font-style:normal;background:rgba(0,0,0,.7);color:#fff;border-radius:10px;padding:1px 6px}
+.tile.sel img{outline:3px solid var(--acc);outline-offset:2px}
+.tile.ghost{opacity:.25}
+.drag{position:fixed;z-index:99;width:90px;pointer-events:none;transform:rotate(-4deg) scale(1.08);filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.drag img{width:90px;height:90px;border-radius:6px;display:block}
+.mark{outline:2px dashed var(--acc);outline-offset:3px}
+#info{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(680px,calc(100% - 20px));background:#11171b;border:1px solid #4a5660;border-radius:14px;padding:14px;z-index:50;box-shadow:0 18px 50px rgba(0,0,0,.6);display:none}
+#info.on{display:block}
+#info .top{display:flex;gap:12px;align-items:center}
+#info h3{margin:0;font:400 26px/1.05 Anton,Impact,sans-serif;flex:1}
+#info .als{display:flex;gap:10px;overflow-x:auto;margin:12px 0;padding-bottom:4px}
+#info .al{flex:none;width:112px;font-size:12px;color:var(--dim)}
+#info .al img{width:112px;height:112px;border-radius:6px;display:block;margin-bottom:4px}
+#info .al a{color:var(--ink);text-decoration:none;font-weight:600}
+#info .moves{display:flex;flex-wrap:wrap;gap:6px}
+#info .moves button{min-height:38px;padding:6px 10px;font-size:13px}
+#info .moves button.cur{border-color:var(--acc);color:var(--acc)}
+#out{display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);align-items:center;justify-content:center;padding:16px}
+#out.on{display:flex}
+#out div{background:#11171b;border:1px solid #4a5660;border-radius:14px;padding:16px;width:min(640px,100%)}
+#out textarea{width:100%;height:46vh;background:#0b0f12;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+#out .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+</style></head><body>
+<header><div><h1>ALCATRAZ · SORT THE BANDS</h1>
+<p>161 songs, 55 bands. Drag covers between groups, or tap a cover to see its albums and move it. Rename a group by clicking its name. It saves as you go.</p></div></header>
+<div class="bar"><button class="pri" id="add">+ New group</button><button id="copy">Copy my sorting</button><button id="reset">Start over</button><span class="sp"></span><span class="hint" id="saved"></span></div>
+<main id="board"></main>
+<section id="info" aria-live="polite"></section>
+<div id="out"><div><b>Your sorting</b><p class="hint">Copy this and paste it to Claude.</p><textarea id="outt" readonly></textarea><div class="row"><button id="outc" class="pri">Copy</button><button id="outx">Close</button></div></div></div>
+<script>
+{
+const SEED={"art":[{"n":"Febuary","id":"4CwzptvBGg45GGh2a5yOOh","c":4,"al":[{"t":"February","c":3,"h":"15de71d44c85b57bb8f92428","id":"5YORdzIrFKRTwjjqpCNvFI"},{"t":"Run Like a Girl","c":1,"h":"582aea30b7fb114a217c7c70","id":"4A7cREdyOhDBhxAbH0eFfW"}]},{"n":"All My Wishes Were Thrown Down a Well and Should Die There","id":"3JSrIrY9TTFJx5sAtbmH2X","c":1,"al":[{"t":"In Hopes of a New Tomorrow","c":1,"h":"c95a0d9a4b9f08fdbeaa2b91","id":"1DlNTTS5CAFdfvyKILqpsM"}]},{"n":"I Hate Myself","id":"5m858bXqt99f2hWD72hySB","c":1,"al":[{"t":"Four Songs (2024 Remaster)","c":1,"h":"8f48765d3a25d904e464a154","id":"7pg6FRJ63Gham2Jt4NUFYO"}]},{"n":"at first, at first","id":"1cImHxHmVxxegl4kjqkbBu","c":2,"al":[{"t":"Texas, Hold Me","c":1,"h":"b040ad44a7b4235e332b7dc0","id":"0u53FiR4ZFxeWNvSBpqir9"},{"t":"The Courage of Shutting Up","c":1,"h":"725b95ee547da41f821f95cf","id":"6mWixVR0sZmlEUy8666X09"}]},{"n":"Strictly Ballroom","id":"4lJIAFDqTOJNZj7jQsMHnd","c":1,"al":[{"t":"Collected Recordings 1994- 1999","c":1,"h":"b0a06f74cfdd23da607c4aea","id":"7MgOqMzX5T5MmswriWflgG"}]},{"n":"Audience Of One","id":"0G1SUtHzLwGa2N3a9ZZd5q","c":1,"al":[{"t":"I Remember....","c":1,"h":"492c4e2efdd80bd2b31a8ed0","id":"0biNOOBBQgPSBKolD5rb7x"}]},{"n":"gapyear","id":"5Q2SFj7a3yVpidE6nX0L1n","c":2,"al":[{"t":"EP","c":2,"h":"140cf651bd47830a3993ab0c","id":"78seCJmhVIV9yjW4NSclgV"}]},{"n":"Her Words Kill","id":"1QywY8Wu8fwOk929Rs4uAd","c":1,"al":[{"t":"Load My Revolver, Baby","c":1,"h":"b86716a2287061288b6f668a","id":"3iSvZtc24vByAVJb1i2IaX"}]},{"n":"Your Arms Are My Cocoon","id":"4dwvhtrbmOqyqpOof1yArx","c":3,"al":[{"t":"death of a rabbit","c":2,"h":"ad2c2753af60c90a88953855","id":"0npQAVeFJc4Z3G42H3qzfh"},{"t":"Your Arms Are My Cocoon","c":1,"h":"8548b934a9288eb9d877a572","id":"396G6YchMMrvjl9lmbYzoo"}]},{"n":"stella","id":"1LKtHWDMc9g8n6xOdfCtWL","c":2,"al":[{"t":"A Streetcar Named Desire","c":2,"h":"cd451c1ed27dcfcd16b63c7d","id":"0W8hlVGOnhuZb2kvZD3idY"}]},{"n":"Circa 40","id":"6oqvdb6IfSLUzCrM3LDjSl","c":3,"al":[{"t":"Circa 40","c":3,"h":"97f00e155cdf1061251cab16","id":"6NJlsqQjo2FyttMFp730UM"}]},{"n":"Holidays in United States","id":"4Hx2EMq5CumzokenbyEcSM","c":10,"al":[{"t":"Holidays in United States","c":6,"h":"48975f00f99d6108b5fe7735","id":"5JMlrjjin761fs0SdhxwGX"},{"t":"How to Count to Five","c":4,"h":"fb2483ce77c0edaab8aec9eb","id":"336ZRfgCtvRuRPp0THNrYJ"}]},{"n":"ribbon fix","id":"3vCUL1KOH3H5qQNIyWSl31","c":1,"al":[{"t":"camp fire dares the sun","c":1,"h":"6810b77571435a7fa7e510fc","id":"0KDjkjZfIbPWpSjWZxjHCA"}]},{"n":"Recuérdame","id":"5n5lh4CZSf0R5qC1jC9ou5","c":1,"al":[{"t":"Hold Me In Your Thoughts Forever","c":1,"h":"7939fa0bea5706d65e867e5e","id":"3fEhaP1uw87PdgZ0BYm8XR"}]},{"n":"Arranged in April","id":"0RpqbgRdtG57TKD0z0aTHf","c":3,"al":[{"t":"Rooted in Desire","c":2,"h":"147d9d8857402c00f06c2f36","id":"1sIRAP0euxOO3jjQ6VhT2M"},{"t":"It Always Starts Mid Winter","c":1,"h":"7f9ecd237549ed700a2ebd62","id":"2T6RKlZWDFm3aCuezRQa1o"}]},{"n":"noragami","id":"3mLk4XNhReTLRo59xSp7Fx","c":2,"al":[{"t":"Goodbyes Aren't Forever","c":2,"h":"21920d3c44113042ccef5e04","id":"2JbQYA8ZO6HOTBLdCkeKW3"}]},{"n":"widowdusk","id":"5wqJ91VTnkHwQihf6IG1Qr","c":3,"al":[{"t":"I know where we're at, not where we're going","c":2,"h":"c1b33c62a01462d279a85ecd","id":"4FE4bYkVIMNc9ohqRjWD5s"},{"t":"widowdusk/ihuntmonsters split","c":1,"h":"3654b389174a4d5ee7b82be0","id":"60iNCBR2yZSmprl13CYVN5"}]},{"n":"gavin m","id":"5ZLHPaKGhoW4klxfNmrIKf","c":1,"al":[{"t":"widowdusk/ihuntmonsters split","c":1,"h":"3654b389174a4d5ee7b82be0","id":"60iNCBR2yZSmprl13CYVN5"}]},{"n":"Oakwood","id":"26QUnNKXoLwA4M7EPXMVCf","c":3,"al":[{"t":"Oakwood","c":2,"h":"3b98f9bbbd0ed92949a347be","id":"4XQvTDWOZRuKI9VAY7F5CQ"},{"t":"Summer","c":1,"h":"d02f20f823a9090b7320d63f","id":"5PU2LUexnhRMVhDYsXMymI"}]},{"n":"Brand New","id":"168dgYui7ExaU612eooDF1","c":2,"al":[{"t":"The Devil And God Are Raging Inside Me","c":2,"h":"9f8ac0f160a5141a077b41c1","id":"2YnqAuFmC2r8JeQVOIozTy"}]},{"n":"Salvinorin-A","id":"7negbQPHdz4wIc40SAAjFp","c":1,"al":[{"t":"Tapetum Lucidum","c":1,"h":"184ae694d6a675f755254853","id":"7tPS1PbtbR6wm0IHnMBqrF"}]},{"n":"Merchant Ships","id":"0OqkI7nRio2urzFPN5pIQS","c":1,"al":[{"t":"I Want To Forget Everything Bad That Ever Happened, Ever","c":1,"h":"54f9db5a3549280936520930","id":"5zhhk1DZ7DgTPrWAtfbO70"}]},{"n":"Train Breaks Down","id":"53XfZgnZOctq23jMjSLMk8","c":3,"al":[{"t":"S/T","c":2,"h":"11b4b0bda5e425fbdc59d982","id":"2Hco3rUrCU3q0JuV2zatUc"},{"t":"KXLU Session","c":1,"h":"f56eff6fdab8f8b8fe4f644e","id":"0uRsyJGuOt0wbMPXmURvQx"}]},{"n":"Everyone Asked About You","id":"64ATDQsFeDvIJokVA2YVke","c":2,"al":[{"t":"Paper Airplanes, Paper Hearts","c":2,"h":"c7a749aa319cf8e2b9ddc059","id":"5tpECb2fOlz1hoj8j4FKFv"}]},{"n":"foxtails","id":"428Jnte7ijQ5BCSXQoxpmO","c":1,"al":[{"t":"III","c":1,"h":"6e361e4b912619b4733a3f25","id":"5Irjxp1hj6INh79VNZNwQT"}]},{"n":"Love Letter","id":"58dOfabvkhScGZJNO2HONt","c":3,"al":[{"t":"You Look Good In Red","c":2,"h":"fb34d603312a0dd1e30284b2","id":"0OFMSqXydybJgwqtoNezxC"},{"t":"In Your Arms Again","c":1,"h":"4ffb46645d01100a20b87bc2","id":"6b4ca7Swo88Aab6yl8vt0b"}]},{"n":"Knumears","id":"5oEizTkT6mRlggZPdxWmjk","c":2,"al":[{"t":"A Shout to See","c":1,"h":"69f4e59e08103611a9e388e3","id":"2S7k2YxAI8ZEOu0845Dqzv"},{"t":"Split with vs self","c":1,"h":"629ae1351cc1db79306bddce","id":"0Te1I1UuMbcazNRGntyVFm"}]},{"n":"my better half","id":"3LRke4Y6wOsPZVyoJCpbZW","c":4,"al":[{"t":"mybetterhalf.","c":4,"h":"8b2bf3a3c7aa90e3603ff245","id":"4bfDpcHM4zOu0G8H00kMgm"}]},{"n":"Catalyst...","id":"4RBpDOH0QTYMcc70rjvFLb","c":3,"al":[{"t":"...","c":2,"h":"0663bd8a64e00391284dd08b","id":"13xSuCGqEcaZzWSLELIJow"},{"t":"CATALYST (self titled)","c":1,"h":"d02c70f4dbe869525a767e82","id":"1EICcYyGlrAMKvveWYe0ek"}]},{"n":"The Ritornello Form","id":"08oILBdHqyDxQgLG81f29X","c":1,"al":[{"t":"Feels Like Summer Split","c":1,"h":"b3b5b8cc588a42296332c5a9","id":"3Xoz8DuLekEE1nOHNgggZQ"}]},{"n":"Checkpoint Charlie","id":"6UWoWhIVnJEWjGpIGMjyi6","c":2,"al":[{"t":"bedroom recordings","c":2,"h":"d632a7e8ca5c9ff5e25a8f2d","id":"3kFZ0Bq2nabOsPMgHzakeu"}]},{"n":"The Sea The Sea","id":"6qP8C8LJ0Pgx5GUTrXGgo7","c":2,"al":[{"t":"Complete Recordings 2003-2004","c":2,"h":"dba9856a7417d275cff2f832","id":"4rUSSLSw2IIIQ9eHLyS9xo"}]},{"n":"Juno Togiak","id":"68MhTgLsc9sFYamLar1Xha","c":8,"al":[{"t":"Dead Cold, a Liar","c":8,"h":"3989607304291e74f2b96c85","id":"5wFokgU4mpi34jVo71Zdfe"}]},{"n":"Told Not To Worry","id":"31gBU2iaGuVX5xEAI3x2a2","c":8,"al":[{"t":"Hands In The Air!","c":6,"h":"393547c23fbe4ca8edf6dc05","id":"3EUOIUZI6EOxBMOjY6ouy5"},{"t":"Told Not To Worry","c":1,"h":"73284a667aef25736e13b1b7","id":"2x9Ncuqo5A4LNv1ZOWwXV3"},{"t":"Told Not To Worry/ Ultraviolet","c":1,"h":"fb2f3b268211d3c55614ac5c","id":"27vroOTvUsNHyyrGcd9wHP"}]},{"n":"flowersforpersephone","id":"6eEJCBFfGeGxOXLPR0oEeA","c":4,"al":[{"t":"a temporary stay","c":2,"h":"ecee4dadc1e8ad6ae6cee3c9","id":"6YP2Di6a8eH9r0UGJ2chsd"},{"t":"blessyrsweetlittleheart!","c":1,"h":"612a70c78408a4ef220fb457","id":"6DtILFV9XSRGEe5QCLVNtM"},{"t":"high heel complex","c":1,"h":"4234d1d6250c40a93ca575c6","id":"0sMLQrSPcXzsjnrOaY9tf7"}]},{"n":"Jejune","id":"3Ld89roca6iQBS7QuT9xEv","c":6,"al":[{"t":"This Afternoons Malady","c":3,"h":"3882d7e20092ed6169c59015","id":"1kjVKcp9C8WOgNC65YXPRo"},{"t":"Wait A Lifetime","c":2,"h":"42f92507d10b6d86d8ea128a","id":"59UzbhtCiZysyQQA9nktAM"},{"t":"Junk","c":1,"h":"aca181b545f111fe7fc02026","id":"0Rpg69pKyvONnVFJJNDQcl"}]},{"n":"Vs Self","id":"4417xRt2a90h8KtmfsaWL8","c":1,"al":[{"t":"Everything Seems Better Now","c":1,"h":"f3d4d33c1c6475a6902850ed","id":"7xz0eUBIkBKfDTege6g5Pc"}]},{"n":"OLTH","id":"65uyu4a9failY8o2HL1PM1","c":1,"al":[{"t":"every day is sOmeOne's speciaL day","c":1,"h":"fb02975055720ccc054a9440","id":"6iNMs5N81qdwkdiQ9XJhwi"}]},{"n":"hank.","id":"6IWfFkOxQsoqRkAx6KgRSd","c":1,"al":[{"t":"Pajama Day","c":1,"h":"b6f27a33302d24aed1a18689","id":"1TSJbNt6zeXNtSSOFPdOnN"}]},{"n":"Far Apart","id":"6l4XnMD1VRI9t5l44iasNc","c":4,"al":[{"t":"Hazel (2024 Remaster)","c":3,"h":"60f1002c679c195c5c62b173","id":"3c8Tm7A98bt5r2y9dzZrHX"},{"t":"Hazel + Others","c":1,"h":"aa7e86da35e143c60c2405a1","id":"6xzF6H3aUG1vpDhcpwzqBJ"}]},{"n":"Sunny Day Real Estate","id":"2lZkXWxkZsZzBocxMjN1or","c":11,"al":[{"t":"Diary (Remastered and Expanded Edition)","c":9,"h":"4713de3f8def31792e7e8954","id":"3wdD2PQkm8N4ezZf732Oxv"},{"t":"How It Feels To Be Something On","c":1,"h":"862746caa24330f9c01238a1","id":"7lUd8epbP1tQlpxwZfCSZv"},{"t":"The Rising Tide","c":1,"h":"c0de1c7a6bd4140ac0e60fd7","id":"6qF8IcGGO3Y4YuNx33DJA2"}]},{"n":"Braid","id":"36gdsrHzKZ0Wyb3uH7ZbEv","c":1,"al":[{"t":"Movie Music Vol. 1","c":1,"h":"518be77680621cd93434345b","id":"7zRRWE4b3Y8pizGDGdiDGd"}]},{"n":"Clay Birds","id":"0D88sHQmeQ6cO4kBTbzAri","c":2,"al":[{"t":"Bled Out and Painted Blue","c":1,"h":"39bcca55b7bb567e25e70830","id":"2Jq4FFeakzuoIlPTZCuc79"},{"t":"a reflection of...","c":1,"h":"b3ff2047962681ddc78fcde5","id":"2jhKDLLQRnp8xb0Hc4v4Do"}]},{"n":"aplacewe'vealwaysbeen","id":"06JKfXBD9umHqEYrNYpgvy","c":7,"al":[{"t":"Why Don't You Take a Step","c":6,"h":"e920b4376b7f7b59d870f2ae","id":"4nErb6vFpKPtFgOyoDr260"},{"t":"2 songs","c":1,"h":"0e485d1ec15716049f6233e6","id":"7Mvplx0C8glap6mTZc1gbu"}]},{"n":"Sherane","id":"69ctHvaLA49rTg5Udcy4cW","c":1,"al":[{"t":"sherane","c":1,"h":"1ad19fe2f930cb6ec19d5235","id":"6Vvnhpi5tBT8fHNgl8wHy9"}]},{"n":"Dear Eleanor,","id":"6FORJGhILb0OORU0eVVBas","c":1,"al":[{"t":"Steller’s Jay","c":1,"h":"489f6330eefd8143f602dbf0","id":"6oeqb9lmmRDyha09vAoOyi"}]},{"n":"Orchid","id":"6tEdQbmg3bKE6IjmH5hO9d","c":13,"al":[{"t":"Dance Tonight! Revolution Tomorrow!","c":10,"h":"c1843a827f650e35cbe79231","id":"6ZsMmLZL9wAphwKpVunXDD"},{"t":"Chaos Is Me","c":3,"h":"cdd7c4c4fda66e0ac238ff30","id":"2QAkMFNoQOaLtJVchkFJ3G"}]},{"n":"Lydacaine","id":"2u8kEn2hu8trBQMtZHYDav","c":3,"al":[{"t":"Red Star American Flag","c":3,"h":"22976683d373dc685c497ed2","id":"1annOZaY0m94tQWsz9E45H"}]},{"n":"Nuvolascura","id":"0HzDn36ZNGZBYOGWp96Eeh","c":3,"al":[{"t":"As We Suffer From Memory & Imagination","c":2,"h":"999e74991fc5b7dd1982bba9","id":"6LovFKv1Pg75sjdtyXTQzl"},{"t":"How This All Ends","c":1,"h":"c1e6276e8248cc5e4f7c4016","id":"01xtphxOYTZv5WGdJxJBiG"}]},{"n":"Sounds Like Sunday","id":"6MZMmfnE7AcXqZTD4Hd2ZQ","c":3,"al":[{"t":"Forever Is Not A Promise","c":3,"h":"c3947eae32f641a0e921c731","id":"6Byp7yAxXrgNLVbr9v318M"}]},{"n":"Mineral","id":"3N4eFtnZCCXfMs0hBQwujT","c":2,"al":[{"t":"The Power Of Failing","c":1,"h":"f7fbbce048a7720d73f19057","id":"525jvLJK4pTN1MqlFRFnPQ"},{"t":"EndSerenading","c":1,"h":"97d9e623c12cd773c5f65eb5","id":"7oExoaUmksW5OBmy90qoWM"}]},{"n":"Cash Only Tony's","id":"7g7D7yxU7z5maJqUtTF0pD","c":3,"al":[{"t":"demo","c":2,"h":"07cc277ed610afe5f7782411","id":"4uDxRwEr3ZbtWsOox2ZqhB"},{"t":"Split","c":1,"h":"52fa3dc428b9dc5742d85f47","id":"5zqfkjHDaDfcQr87reSKIv"}]},{"n":"Aeiou","id":"3Ti4VAkX5fp2RpuJoZv74T","c":2,"al":[{"t":"Jesse Ward","c":2,"h":"12b334a8efaebd80d230801f","id":"261ov71XSP5QXH7I9XSdgB"}]},{"n":"holder","id":"0La7dwvDr7tD8omdqnkLpw","c":2,"al":[{"t":"holder","c":2,"h":"7e0cfb1ca599b0574dffe5eb","id":"2v3833ShFnRf3g8sgovj0x"}]},{"n":"my stuffed rabbit","id":"3ucV4KB7EYZjsQlzTCztDI","c":4,"al":[{"t":"better to sleep","c":4,"h":"e6808405837ac2e53e6a75fa","id":"2WKEuX9yfRPPB6ilMFr3qG"}]}],"groups":[{"name":"The '90s originals","items":["Sunny Day Real Estate","Mineral","Jejune","Braid","Strictly Ballroom","Far Apart","Everyone Asked About You","Train Breaks Down","The Sea The Sea"]},{"name":"'90s / 2000s screamo","items":["Orchid","I Hate Myself","Merchant Ships","Lydacaine","Knumears","Vs Self"]},{"name":"Modern skramz / emoviolence","items":["Nuvolascura","Cash Only Tony's","Salvinorin-A","OLTH","Aeiou","holder","Checkpoint Charlie","Clay Birds","All My Wishes Were Thrown Down a Well and Should Die There","widowdusk","gavin m","Catalyst...","Love Letter","Recuérdame"]},{"name":"Twinkly goofy revival","items":["Holidays in United States","Oakwood","Told Not To Worry","aplacewe'vealwaysbeen","Your Arms Are My Cocoon","Circa 40","at first, at first","hank.","Febuary","flowersforpersephone","gapyear"]},{"name":"Soft, sad, slow","items":["Juno Togiak","my stuffed rabbit","my better half","Arranged in April","Sounds Like Sunday","noragami","stella","ribbon fix","Dear Eleanor,","Sherane","foxtails"]},{"name":"2000s post-hardcore","items":["Audience Of One","Her Words Kill","The Ritornello Form"]},{"name":"Out of place","items":["Brand New"]}]};
+const KEY='alcatraz-sort-v1';
+const IMG=h=>'https://i.scdn.co/image/ab67616d00001e02'+h;
+const ART={};SEED.art.forEach(a=>ART[a.n]=a);
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.groups)S=JSON.parse(JSON.stringify({groups:SEED.groups}));
+// make sure every band is somewhere
+{const have=new Set(S.groups.flatMap(g=>g.items));const miss=SEED.art.map(a=>a.n).filter(n=>!have.has(n));if(miss.length){let u=S.groups.find(g=>g.name==='Unsorted');if(!u){u={name:'Unsorted',items:[]};S.groups.push(u)}u.items.push(...miss)}S.groups.forEach(g=>g.items=g.items.filter(n=>ART[n]))}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const board=document.getElementById('board'),info=document.getElementById('info');
+let sel=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));document.getElementById('saved').textContent='Saved';}catch(e){document.getElementById('saved').textContent='Not saving in this browser'}}
+function tile(n){const a=ART[n];return `<div class="tile${sel===n?' sel':''}" data-n="${esc(n)}"><img src="${IMG(a.al[0].h)}" alt="" loading="lazy"><i>${a.c}</i><b>${esc(n)}</b></div>`}
+function render(){
+ board.innerHTML=S.groups.map((g,gi)=>`<section class="col" data-g="${gi}"><h2><span class="t" contenteditable="plaintext-only" spellcheck="false" data-g="${gi}">${esc(g.name)}</span><span class="n">${g.items.length}</span><button data-del="${gi}" aria-label="Delete group">✕</button></h2><div class="tiles" data-g="${gi}">${g.items.map(tile).join('')}</div></section>`).join('');
+}
+function showInfo(n){
+ if(!n){info.classList.remove('on');return}
+ const a=ART[n],gi=S.groups.findIndex(g=>g.items.includes(n));
+ info.innerHTML=`<div class="top"><h3>${esc(n)}</h3><span class="hint">${a.c} song${a.c>1?'s':''} on alcatraz</span><button id="ix">Close</button></div>
+ <div class="als">${a.al.map(x=>`<div class="al"><img src="${IMG(x.h)}" alt=""><a href="https://open.spotify.com/album/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.t)}</a><br>${x.c} on playlist</div>`).join('')}</div>
+ <div class="hint" style="margin-bottom:6px">Move to:</div><div class="moves">${S.groups.map((g,i)=>`<button data-mv="${i}" class="${i===gi?'cur':''}">${esc(g.name)}</button>`).join('')}</div>`;
+ info.classList.add('on');
+}
+function move(n,gi,before){
+ S.groups.forEach(g=>{const i=g.items.indexOf(n);if(i>-1)g.items.splice(i,1)});
+ const it=S.groups[gi].items;let i=before?it.indexOf(before):-1;if(i<0)i=it.length;it.splice(i,0,n);
+ render();save();if(sel)showInfo(sel);
+}
+// drag with pointer events (works on phones too)
+let d=null;
+board.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||e.button>0)return;d={n:t.dataset.n,el:t,x:e.clientX,y:e.clientY,on:false};});
+addEventListener('pointermove',e=>{if(!d)return;
+ if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.on=true;d.el.classList.add('ghost');d.g=document.createElement('div');d.g.className='drag';d.g.innerHTML=`<img src="${d.el.querySelector('img').src}">`;document.body.appendChild(d.g);}
+ e.preventDefault();d.g.style.left=(e.clientX-45)+'px';d.g.style.top=(e.clientY-45)+'px';
+ document.querySelectorAll('.over,.mark').forEach(x=>x.classList.remove('over','mark'));
+ const u=document.elementFromPoint(e.clientX,e.clientY);const col=u&&u.closest('.col');if(col)col.classList.add('over');const bt=u&&u.closest('.tile');if(bt&&bt!==d.el)bt.classList.add('mark');
+ if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+},{passive:false});
+addEventListener('pointerup',e=>{if(!d)return;const D=d;d=null;
+ document.querySelectorAll('.over,.mark').forEach(x=>x.classList.remove('over','mark'));
+ if(!D.on){sel=sel===D.n?null:D.n;document.querySelectorAll('.tile.sel').forEach(x=>x.classList.remove('sel'));if(sel)D.el.classList.add('sel');showInfo(sel);return}
+ D.g.remove();D.el.classList.remove('ghost');
+ const u=document.elementFromPoint(e.clientX,e.clientY);const col=u&&u.closest('.col');if(!col)return;
+ const bt=u.closest('.tile');move(D.n,+col.dataset.g,bt&&bt.dataset.n!==D.n?bt.dataset.n:null);
+});
+addEventListener('pointercancel',()=>{if(d&&d.g)d.g.remove();if(d)d.el.classList.remove('ghost');d=null});
+info.addEventListener('click',e=>{if(e.target.id==='ix'){sel=null;render();showInfo(null);return}const m=e.target.closest('[data-mv]');if(m&&sel)move(sel,+m.dataset.mv)});
+board.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const gi=+b.dataset.del,g=S.groups[gi];
+ if(g.items.length){let u=S.groups.find((x,i)=>x.name==='Unsorted'&&i!==gi);if(!u){u={name:'Unsorted',items:[]};S.groups.push(u)}u.items.push(...g.items)}
+ S.groups.splice(gi,1);render();save();if(sel)showInfo(sel)});
+board.addEventListener('keydown',e=>{if(e.target.matches('span.t')&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+board.addEventListener('focusout',e=>{if(!e.target.matches('span.t'))return;const v=e.target.textContent.trim()||'Untitled';S.groups[+e.target.dataset.g].name=v;save();if(sel)showInfo(sel)});
+document.getElementById('add').onclick=()=>{S.groups.push({name:'New group',items:[]});render();save();const t=board.querySelector('.col:last-child span.t');t.scrollIntoView({block:'center'});t.focus();document.execCommand&&document.execCommand('selectAll',false,null)};
+document.getElementById('reset').onclick=()=>{if(document.getElementById('reset').dataset.s){S=JSON.parse(JSON.stringify({groups:SEED.groups}));sel=null;showInfo(null);render();save();delete document.getElementById('reset').dataset.s;document.getElementById('reset').textContent='Start over'}else{document.getElementById('reset').dataset.s=1;document.getElementById('reset').textContent='Tap again to reset';setTimeout(()=>{const r=document.getElementById('reset');delete r.dataset.s;r.textContent='Start over'},3000)}};
+const txt=()=>S.groups.map(g=>`${g.name} (${g.items.length})\n`+g.items.map(n=>'- '+n).join('\n')).join('\n\n');
+document.getElementById('copy').onclick=()=>{document.getElementById('outt').value=txt();document.getElementById('out').classList.add('on')};
+document.getElementById('outx').onclick=()=>document.getElementById('out').classList.remove('on');
+document.getElementById('outc').onclick=async e=>{try{await navigator.clipboard.writeText(txt());e.target.textContent='Copied!'}catch(_){const t=document.getElementById('outt');t.select();document.execCommand('copy');e.target.textContent='Copied!'}setTimeout(()=>e.target.textContent='Copy',1500)};
+render();
+}
+</script>
+</body></html>
