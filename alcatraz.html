@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALCATRAZ — a world · THE ARCHIVE</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#eef0ee;--dim:#aeb7bb;--acc:#ffd27a;--panel:rgba(18,23,27,.92);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#20282d;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#view{position:fixed;inset:0;overflow:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+#view::-webkit-scrollbar{display:none}
+#view.grab{cursor:grabbing}
+#wrap{position:relative}
+#stage{position:absolute;left:0;top:0;width:1792px;height:1008px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#stage>img.base{position:absolute;inset:0;width:1792px;height:1008px;display:block;pointer-events:none}
+canvas{position:absolute;pointer-events:none}
+#sky{left:0;top:0;width:1792px;height:620px;-webkit-mask-image:linear-gradient(#000 0,#000 55%,transparent 100%);mask-image:linear-gradient(#000 0,#000 55%,transparent 100%)}
+#fog{left:0;top:600px;width:1792px;height:180px}
+#water{left:0;top:722px;width:1792px;height:286px}
+.beam{position:absolute;left:903px;top:305px;width:900px;height:70px;margin-top:-35px;transform-origin:0 50%;pointer-events:none;background:linear-gradient(90deg,rgba(255,240,200,.55),rgba(255,240,200,.12) 45%,rgba(255,240,200,0) 85%);clip-path:polygon(0 46%,100% 0,100% 100%,0 54%);filter:blur(3px);mix-blend-mode:screen}
+.lamp{position:absolute;left:896px;top:298px;width:14px;height:14px;border-radius:50%;background:radial-gradient(#fff8e0,rgba(255,220,140,.6) 45%,transparent 70%);pointer-events:none;mix-blend-mode:screen}
+.hit{position:absolute;cursor:pointer;border-radius:50%;transform:translate(-50%,-50%)}
+.win{position:absolute;width:7px;height:11px;margin:-5px 0 0 -3px;background:#ffd98a;box-shadow:0 0 6px 2px rgba(255,205,120,.55);opacity:.85;pointer-events:none;animation:flick 6s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}47%{opacity:.85}50%{opacity:.55}53%{opacity:.9}}
+.car{position:absolute;width:3px;height:2px;border-radius:2px;pointer-events:none}
+.car.w{background:#fff6d8;box-shadow:0 0 4px 1px rgba(255,240,200,.9)}
+.car.r{background:#ff5a48;box-shadow:0 0 4px 1px rgba(255,80,60,.8)}
+.ob{position:absolute;left:0;top:0;transform-origin:50% 100%;cursor:pointer;will-change:transform}
+.ob .s{background-image:url(alcatraz-sprites.webp);background-repeat:no-repeat;-webkit-mask-image:linear-gradient(#000 84%,transparent 100%);mask-image:linear-gradient(#000 84%,transparent 100%)}
+.ob .wk{position:absolute;left:8%;right:8%;bottom:-4px;height:9px;border-radius:50%;background:radial-gradient(rgba(235,240,240,.5),rgba(235,240,240,0) 70%);pointer-events:none}
+.ob.sail .s{filter:saturate(.55) contrast(.82) brightness(1.04);opacity:.92}
+.ob.fig{cursor:pointer}
+.ob.fig .s{-webkit-mask-image:none;mask-image:none}
+.ob:hover .s,.ob.on .s{filter:drop-shadow(0 0 5px rgba(255,210,122,.95)) drop-shadow(0 0 1px #ffd27a)}
+.hl .s,.hlw{filter:drop-shadow(0 0 6px rgba(255,210,122,1))!important}
+#objs{position:absolute;left:0;top:0;width:1792px;height:1008px;z-index:2}
+img.pier{position:absolute;left:0;top:790px;pointer-events:none;z-index:3}
+#figs{position:absolute;left:0;top:0;z-index:4}
+#hits{position:absolute;left:0;top:0;z-index:5}
+#cars,#wins{position:absolute;left:0;top:0;z-index:1}
+#gulls path{fill:none;stroke:#2c3338;stroke-width:2;stroke-linecap:round}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;opacity:0;transform:translate(-50%,-130%);transition:opacity .12s}
+#tip b{display:block;font-weight:700}#tip span{color:var(--dim);font-size:12px}
+header{position:fixed;left:18px;top:14px;z-index:20;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+header h1{margin:0;font:400 clamp(34px,5vw,58px)/1 Anton,Impact,sans-serif;letter-spacing:.02em;color:#f3efe4}
+header p{margin:4px 0 0;color:#e3e6e4;font-size:14px}
+header a{pointer-events:auto;color:#f3efe4;font-size:13px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+#key{position:fixed;right:14px;top:14px;z-index:20;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#key button{font:600 13px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;text-align:left}
+#key button i{font-style:normal;color:var(--dim);font-weight:400;margin-left:6px}
+#key button:hover,#key button.on{border-color:var(--acc)}
+#key .tog{display:none}
+#key .hint{font-size:12px;color:#e8ebe9;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#panel{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--panel);border-left:1px solid var(--line);backdrop-filter:blur(8px);padding:20px 20px 28px;overflow-y:auto;transform:translateX(102%);transition:transform .28s ease}
+#panel.on{transform:none}
+#panel .z{font-size:12px;color:var(--acc);font-weight:600;margin-right:56px}
+#panel h2{margin:4px 56px 2px 0;font:400 38px/1.02 Anton,Impact,sans-serif;letter-spacing:.01em}
+#panel .c{color:var(--dim);font-size:13px;margin-bottom:14px}
+#panel .x{position:absolute;right:14px;top:14px;font:600 14px Inter;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;min-width:44px;min-height:44px;cursor:pointer}
+#panel .als{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+#panel .al img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;box-shadow:0 6px 18px rgba(0,0,0,.45);background:#111}
+#panel .al a{color:var(--ink);text-decoration:none;font-weight:600;font-size:13px;display:block;margin-top:6px;line-height:1.25}
+#panel .al span{color:var(--dim);font-size:12px}
+#panel iframe{width:100%;height:152px;border:0;border-radius:12px;margin-top:4px}
+#panel .more{color:var(--dim);font-size:12px;margin-top:14px}
+@media (max-width:640px){#key .tog{display:block}#key:not(.open) [data-z],#key:not(.open) .hint{display:none}#panel{top:auto;height:72vh;width:100%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%)}#key button{padding:7px 11px;min-height:36px;font-size:12px}#key button i{display:none}header p{font-size:12px}}
+</style></head><body>
+<div id="view"><div id="wrap"><div id="stage">
+<img class="base" src="alcatraz-base.jpg" alt="Alcatraz Island under a gray sky, seen from the San Francisco waterfront">
+<canvas id="sky" width="896" height="310"></canvas>
+<svg id="gulls" width="1792" height="560" style="position:absolute;left:0;top:0;pointer-events:none"></svg>
+<div class="beam" id="beam"></div><div class="lamp" id="lamp"></div>
+<div id="wins"></div>
+<canvas id="fog" width="896" height="90"></canvas>
+<div id="cars"></div>
+<canvas id="water" width="1792" height="286"></canvas>
+<div id="objs"></div>
+<img class="pier" src="alcatraz-pier.webp" width="320" height="218" alt="">
+<div id="figs"></div>
+<div id="hits"></div>
+</div></div></div>
+<header><h1>ALCATRAZ</h1><p>161 songs · 51 bands · click anything that moves or glows</p><p><a href="index.html">← back to THE ARCHIVE</a></p></header>
+<div id="key"></div>
+<div id="tip"><b></b><span></span></div>
+<aside id="panel" aria-live="polite"></aside>
+<script>
+{
+const D={"zones":[{"k":"second","name":"Second Wave Emo","where":"lit windows on the island","bands":[{"n":"Sunny Day Real Estate","id":"2lZkXWxkZsZzBocxMjN1or","c":11,"al":[{"t":"Diary (Remastered and Expanded Edition)","c":9,"h":"4713de3f8def31792e7e8954","id":"3wdD2PQkm8N4ezZf732Oxv"},{"t":"How It Feels To Be Something On","c":1,"h":"862746caa24330f9c01238a1","id":"7lUd8epbP1tQlpxwZfCSZv"},{"t":"The Rising Tide","c":1,"h":"c0de1c7a6bd4140ac0e60fd7","id":"6qF8IcGGO3Y4YuNx33DJA2"}]},{"n":"Mineral","id":"3N4eFtnZCCXfMs0hBQwujT","c":2,"al":[{"t":"The Power Of Failing","c":1,"h":"f7fbbce048a7720d73f19057","id":"525jvLJK4pTN1MqlFRFnPQ"},{"t":"EndSerenading","c":1,"h":"97d9e623c12cd773c5f65eb5","id":"7oExoaUmksW5OBmy90qoWM"}]},{"n":"Jejune","id":"3Ld89roca6iQBS7QuT9xEv","c":6,"al":[{"t":"This Afternoons Malady","c":3,"h":"3882d7e20092ed6169c59015","id":"1kjVKcp9C8WOgNC65YXPRo"},{"t":"Wait A Lifetime","c":2,"h":"42f92507d10b6d86d8ea128a","id":"59UzbhtCiZysyQQA9nktAM"},{"t":"Junk","c":1,"h":"aca181b545f111fe7fc02026","id":"0Rpg69pKyvONnVFJJNDQcl"}]},{"n":"Braid","id":"36gdsrHzKZ0Wyb3uH7ZbEv","c":1,"al":[{"t":"Movie Music Vol. 1","c":1,"h":"518be77680621cd93434345b","id":"7zRRWE4b3Y8pizGDGdiDGd"}]},{"n":"Far Apart","id":"6l4XnMD1VRI9t5l44iasNc","c":4,"al":[{"t":"Hazel (2024 Remaster)","c":3,"h":"60f1002c679c195c5c62b173","id":"3c8Tm7A98bt5r2y9dzZrHX"},{"t":"Hazel + Others","c":1,"h":"aa7e86da35e143c60c2405a1","id":"6xzF6H3aUG1vpDhcpwzqBJ"}]},{"n":"Everyone Asked About You","id":"64ATDQsFeDvIJokVA2YVke","c":2,"al":[{"t":"Paper Airplanes, Paper Hearts","c":2,"h":"c7a749aa319cf8e2b9ddc059","id":"5tpECb2fOlz1hoj8j4FKFv"}]},{"n":"The Sea The Sea","id":"6qP8C8LJ0Pgx5GUTrXGgo7","c":2,"al":[{"t":"Complete Recordings 2003-2004","c":2,"h":"dba9856a7417d275cff2f832","id":"4rUSSLSw2IIIQ9eHLyS9xo"}]},{"n":"ribbon fix","id":"3vCUL1KOH3H5qQNIyWSl31","c":1,"al":[{"t":"camp fire dares the sun","c":1,"h":"6810b77571435a7fa7e510fc","id":"0KDjkjZfIbPWpSjWZxjHCA"}]}]},{"k":"melodic","name":"Melodic / Atmospheric Screamo","where":"sailboats drifting in the fog","bands":[{"n":"Merchant Ships","id":"0OqkI7nRio2urzFPN5pIQS","c":1,"al":[{"t":"I Want To Forget Everything Bad That Ever Happened, Ever","c":1,"h":"54f9db5a3549280936520930","id":"5zhhk1DZ7DgTPrWAtfbO70"}]},{"n":"Lydacaine","id":"2u8kEn2hu8trBQMtZHYDav","c":3,"al":[{"t":"Red Star American Flag","c":3,"h":"22976683d373dc685c497ed2","id":"1annOZaY0m94tQWsz9E45H"}]},{"n":"Knumears","id":"5oEizTkT6mRlggZPdxWmjk","c":2,"al":[{"t":"A Shout to See","c":1,"h":"69f4e59e08103611a9e388e3","id":"2S7k2YxAI8ZEOu0845Dqzv"},{"t":"Split with vs self","c":1,"h":"629ae1351cc1db79306bddce","id":"0Te1I1UuMbcazNRGntyVFm"}]},{"n":"Salvinorin-A","id":"7negbQPHdz4wIc40SAAjFp","c":1,"al":[{"t":"Tapetum Lucidum","c":1,"h":"184ae694d6a675f755254853","id":"7tPS1PbtbR6wm0IHnMBqrF"}]},{"n":"Recuérdame","id":"5n5lh4CZSf0R5qC1jC9ou5","c":1,"al":[{"t":"Hold Me In Your Thoughts Forever","c":1,"h":"7939fa0bea5706d65e867e5e","id":"3fEhaP1uw87PdgZ0BYm8XR"}]},{"n":"my stuffed rabbit","id":"3ucV4KB7EYZjsQlzTCztDI","c":4,"al":[{"t":"better to sleep","c":4,"h":"e6808405837ac2e53e6a75fa","id":"2WKEuX9yfRPPB6ilMFr3qG"}]},{"n":"Catalyst...","id":"4RBpDOH0QTYMcc70rjvFLb","c":3,"al":[{"t":"...","c":2,"h":"0663bd8a64e00391284dd08b","id":"13xSuCGqEcaZzWSLELIJow"},{"t":"CATALYST (self titled)","c":1,"h":"d02c70f4dbe869525a767e82","id":"1EICcYyGlrAMKvveWYe0ek"}]},{"n":"Vs Self","id":"4417xRt2a90h8KtmfsaWL8","c":1,"al":[{"t":"Everything Seems Better Now","c":1,"h":"f3d4d33c1c6475a6902850ed","id":"7xz0eUBIkBKfDTege6g5Pc"}]},{"n":"noragami","id":"3mLk4XNhReTLRo59xSp7Fx","c":4,"al":[{"t":"Goodbyes Aren't Forever","c":4,"h":"21920d3c44113042ccef5e04","id":"2JbQYA8ZO6HOTBLdCkeKW3"}]},{"n":"foxtails","id":"428Jnte7ijQ5BCSXQoxpmO","c":2,"al":[{"t":"III","c":1,"h":"6e361e4b912619b4733a3f25","id":"5Irjxp1hj6INh79VNZNwQT"},{"t":"This Is Not For You","c":1,"h":"0c578964b2aba945bb1cad94","id":"2dfs74i1IcDXdeaS7qOERQ"}]},{"n":"Aorta","id":"1NPVSOmmPgSIh6YZa6srxU","c":1,"al":[{"t":"Aorta + Dead Butterflies","c":1,"h":"21103a6debd2cb77199addff","id":"0t3201J9JAdAyhn3eIlGKV"}]},{"n":"Your Arms Are My Cocoon","id":"4dwvhtrbmOqyqpOof1yArx","c":3,"al":[{"t":"death of a rabbit","c":2,"h":"ad2c2753af60c90a88953855","id":"0npQAVeFJc4Z3G42H3qzfh"},{"t":"Your Arms Are My Cocoon","c":1,"h":"8548b934a9288eb9d877a572","id":"396G6YchMMrvjl9lmbYzoo"}]},{"n":"Dead Butterflies","id":"5WO18L6Q3DbrDR5fJCxGtJ","c":1,"al":[{"t":"Aorta + Dead Butterflies","c":1,"h":"21103a6debd2cb77199addff","id":"0t3201J9JAdAyhn3eIlGKV"}]}]},{"k":"chaotic","name":"Chaotic Screamo / Emoviolence","where":"small boats in the chop","bands":[{"n":"Orchid","id":"6tEdQbmg3bKE6IjmH5hO9d","c":13,"al":[{"t":"Dance Tonight! Revolution Tomorrow!","c":10,"h":"c1843a827f650e35cbe79231","id":"6ZsMmLZL9wAphwKpVunXDD"},{"t":"Chaos Is Me","c":3,"h":"cdd7c4c4fda66e0ac238ff30","id":"2QAkMFNoQOaLtJVchkFJ3G"}]},{"n":"Nuvolascura","id":"0HzDn36ZNGZBYOGWp96Eeh","c":3,"al":[{"t":"As We Suffer From Memory & Imagination","c":2,"h":"999e74991fc5b7dd1982bba9","id":"6LovFKv1Pg75sjdtyXTQzl"},{"t":"How This All Ends","c":1,"h":"c1e6276e8248cc5e4f7c4016","id":"01xtphxOYTZv5WGdJxJBiG"}]},{"n":"Cash Only Tony's","id":"7g7D7yxU7z5maJqUtTF0pD","c":3,"al":[{"t":"demo","c":2,"h":"07cc277ed610afe5f7782411","id":"4uDxRwEr3ZbtWsOox2ZqhB"},{"t":"Split","c":1,"h":"52fa3dc428b9dc5742d85f47","id":"5zqfkjHDaDfcQr87reSKIv"}]},{"n":"OLTH","id":"65uyu4a9failY8o2HL1PM1","c":1,"al":[{"t":"every day is sOmeOne's speciaL day","c":1,"h":"fb02975055720ccc054a9440","id":"6iNMs5N81qdwkdiQ9XJhwi"}]},{"n":"holder","id":"0La7dwvDr7tD8omdqnkLpw","c":2,"al":[{"t":"holder","c":2,"h":"7e0cfb1ca599b0574dffe5eb","id":"2v3833ShFnRf3g8sgovj0x"}]},{"n":"Checkpoint Charlie","id":"6UWoWhIVnJEWjGpIGMjyi6","c":2,"al":[{"t":"bedroom recordings","c":2,"h":"d632a7e8ca5c9ff5e25a8f2d","id":"3kFZ0Bq2nabOsPMgHzakeu"}]},{"n":"Clay Birds","id":"0D88sHQmeQ6cO4kBTbzAri","c":2,"al":[{"t":"Bled Out and Painted Blue","c":1,"h":"39bcca55b7bb567e25e70830","id":"2Jq4FFeakzuoIlPTZCuc79"},{"t":"a reflection of...","c":1,"h":"b3ff2047962681ddc78fcde5","id":"2jhKDLLQRnp8xb0Hc4v4Do"}]},{"n":"widowdusk","id":"5wqJ91VTnkHwQihf6IG1Qr","c":3,"al":[{"t":"I know where we're at, not where we're going","c":2,"h":"c1b33c62a01462d279a85ecd","id":"4FE4bYkVIMNc9ohqRjWD5s"},{"t":"widowdusk/ihuntmonsters split","c":1,"h":"3654b389174a4d5ee7b82be0","id":"60iNCBR2yZSmprl13CYVN5"}]},{"n":"gavin m","id":"5ZLHPaKGhoW4klxfNmrIKf","c":1,"al":[{"t":"widowdusk/ihuntmonsters split","c":1,"h":"3654b389174a4d5ee7b82be0","id":"60iNCBR2yZSmprl13CYVN5"}]},{"n":"flowersforpersephone","id":"6eEJCBFfGeGxOXLPR0oEeA","c":4,"al":[{"t":"a temporary stay","c":2,"h":"ecee4dadc1e8ad6ae6cee3c9","id":"6YP2Di6a8eH9r0UGJ2chsd"},{"t":"blessyrsweetlittleheart!","c":1,"h":"612a70c78408a4ef220fb457","id":"6DtILFV9XSRGEe5QCLVNtM"},{"t":"high heel complex","c":1,"h":"4234d1d6250c40a93ca575c6","id":"0sMLQrSPcXzsjnrOaY9tf7"}]},{"n":"aplacewe'vealwaysbeen","id":"06JKfXBD9umHqEYrNYpgvy","c":7,"al":[{"t":"Why Don't You Take a Step","c":6,"h":"e920b4376b7f7b59d870f2ae","id":"4nErb6vFpKPtFgOyoDr260"},{"t":"2 songs","c":1,"h":"0e485d1ec15716049f6233e6","id":"7Mvplx0C8glap6mTZc1gbu"}]},{"n":"Told Not To Worry","id":"31gBU2iaGuVX5xEAI3x2a2","c":8,"al":[{"t":"Hands In The Air!","c":6,"h":"393547c23fbe4ca8edf6dc05","id":"3EUOIUZI6EOxBMOjY6ouy5"},{"t":"Told Not To Worry","c":1,"h":"73284a667aef25736e13b1b7","id":"2x9Ncuqo5A4LNv1ZOWwXV3"},{"t":"Told Not To Worry/ Ultraviolet","c":1,"h":"fb2f3b268211d3c55614ac5c","id":"27vroOTvUsNHyyrGcd9wHP"}]},{"n":"Sherane","id":"69ctHvaLA49rTg5Udcy4cW","c":1,"al":[{"t":"sherane","c":1,"h":"1ad19fe2f930cb6ec19d5235","id":"6Vvnhpi5tBT8fHNgl8wHy9"}]}]},{"k":"twinkly","name":"Twinkly Emo / Midwest Revival","where":"cars crossing the Golden Gate","bands":[{"n":"First Day Back","id":"7DgsNBbuNxmm5et9oYHJgx","c":2,"al":[{"t":"Forward","c":2,"h":"95be210d3b58d0796e577798","id":"7uwQKBi4LvJwNS8dlZHfbm"}]},{"n":"The Ritornello Form","id":"08oILBdHqyDxQgLG81f29X","c":1,"al":[{"t":"Feels Like Summer Split","c":1,"h":"b3b5b8cc588a42296332c5a9","id":"3Xoz8DuLekEE1nOHNgggZQ"}]},{"n":"Circa 40","id":"6oqvdb6IfSLUzCrM3LDjSl","c":3,"al":[{"t":"Circa 40","c":3,"h":"97f00e155cdf1061251cab16","id":"6NJlsqQjo2FyttMFp730UM"}]},{"n":"Aeiou","id":"3Ti4VAkX5fp2RpuJoZv74T","c":2,"al":[{"t":"Jesse Ward","c":2,"h":"12b334a8efaebd80d230801f","id":"261ov71XSP5QXH7I9XSdgB"}]},{"n":"Sounds Like Sunday","id":"6MZMmfnE7AcXqZTD4Hd2ZQ","c":3,"al":[{"t":"Forever Is Not A Promise","c":3,"h":"c3947eae32f641a0e921c731","id":"6Byp7yAxXrgNLVbr9v318M"}]},{"n":"Holidays in United States","id":"4Hx2EMq5CumzokenbyEcSM","c":11,"al":[{"t":"Holidays in United States","c":6,"h":"48975f00f99d6108b5fe7735","id":"5JMlrjjin761fs0SdhxwGX"},{"t":"How to Count to Five","c":5,"h":"fb2483ce77c0edaab8aec9eb","id":"336ZRfgCtvRuRPp0THNrYJ"}]},{"n":"Oakwood","id":"26QUnNKXoLwA4M7EPXMVCf","c":4,"al":[{"t":"Summer","c":2,"h":"d02f20f823a9090b7320d63f","id":"5PU2LUexnhRMVhDYsXMymI"},{"t":"Oakwood","c":2,"h":"3b98f9bbbd0ed92949a347be","id":"4XQvTDWOZRuKI9VAY7F5CQ"}]},{"n":"Train Breaks Down","id":"53XfZgnZOctq23jMjSLMk8","c":3,"al":[{"t":"S/T","c":2,"h":"11b4b0bda5e425fbdc59d982","id":"2Hco3rUrCU3q0JuV2zatUc"},{"t":"KXLU Session","c":1,"h":"f56eff6fdab8f8b8fe4f644e","id":"0uRsyJGuOt0wbMPXmURvQx"}]},{"n":"at first, at first","id":"1cImHxHmVxxegl4kjqkbBu","c":1,"al":[{"t":"The Courage of Shutting Up","c":1,"h":"725b95ee547da41f821f95cf","id":"6mWixVR0sZmlEUy8666X09"}]},{"n":"hank.","id":"6IWfFkOxQsoqRkAx6KgRSd","c":1,"al":[{"t":"Pajama Day","c":1,"h":"b6f27a33302d24aed1a18689","id":"1TSJbNt6zeXNtSSOFPdOnN"}]},{"n":"gapyear","id":"5Q2SFj7a3yVpidE6nX0L1n","c":1,"al":[{"t":"EP","c":1,"h":"140cf651bd47830a3993ab0c","id":"78seCJmhVIV9yjW4NSclgV"}]}]},{"k":"dreamy","name":"Dreamy / Melancholic Emo","where":"figures on the pier","bands":[{"n":"Juno Togiak","id":"68MhTgLsc9sFYamLar1Xha","c":8,"al":[{"t":"Dead Cold, a Liar","c":8,"h":"3989607304291e74f2b96c85","id":"5wFokgU4mpi34jVo71Zdfe"}]},{"n":"my better half","id":"3LRke4Y6wOsPZVyoJCpbZW","c":4,"al":[{"t":"mybetterhalf.","c":4,"h":"8b2bf3a3c7aa90e3603ff245","id":"4bfDpcHM4zOu0G8H00kMgm"}]},{"n":"Arranged in April","id":"0RpqbgRdtG57TKD0z0aTHf","c":4,"al":[{"t":"Rooted in Desire","c":3,"h":"db1f5077c0652de25696c26a","id":"1sIRAP0euxOO3jjQ6VhT2M"},{"t":"It Always Starts Mid Winter","c":1,"h":"7f9ecd237549ed700a2ebd62","id":"2T6RKlZWDFm3aCuezRQa1o"}]},{"n":"stella","id":"1LKtHWDMc9g8n6xOdfCtWL","c":2,"al":[{"t":"A Streetcar Named Desire","c":2,"h":"cd451c1ed27dcfcd16b63c7d","id":"0W8hlVGOnhuZb2kvZD3idY"}]},{"n":"Dear Eleanor,","id":"6FORJGhILb0OORU0eVVBas","c":1,"al":[{"t":"Steller’s Jay","c":1,"h":"489f6330eefd8143f602dbf0","id":"6oeqb9lmmRDyha09vAoOyi"}]},{"n":"Love Letter","id":"58dOfabvkhScGZJNO2HONt","c":3,"al":[{"t":"You Look Good In Red","c":2,"h":"fb34d603312a0dd1e30284b2","id":"0OFMSqXydybJgwqtoNezxC"},{"t":"In Your Arms Again","c":1,"h":"4ffb46645d01100a20b87bc2","id":"6b4ca7Swo88Aab6yl8vt0b"}]}]}],"sprites":{"W":1400,"H":668,"boat":[[0,0,184,115],[186,0,141,134],[329,0,142,128],[473,0,134,128],[609,0,156,41],[767,0,202,100],[971,0,186,50],[1159,0,222,123],[0,136,192,52],[194,136,188,53],[384,136,198,56],[584,136,220,110],[806,136,206,121]],"sail":[[1014,136,101,146],[1117,136,126,156],[1245,136,144,135],[0,294,108,150],[110,294,109,154],[221,294,137,128],[360,294,122,141],[484,294,114,144],[600,294,125,148],[727,294,125,154],[854,294,114,148],[970,294,134,149],[1106,294,199,74]],"fig":[[1307,294,62,186],[0,482,60,184],[62,482,63,186],[127,482,57,185],[186,482,62,184],[250,482,62,179]]}};
+const SP=D.sprites, IMG=h=>'https://i.scdn.co/image/ab67616d00001e02'+h;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const Z={};D.zones.forEach(z=>Z[z.k]=z);
+const stage=document.getElementById('stage'),view=document.getElementById('view'),wrap=document.getElementById('wrap');
+let S=1;
+function fit(){const vw=innerWidth,vh=innerHeight;S=Math.max(vw/1792,vh/1008);stage.style.transform=`scale(${S})`;wrap.style.width=1792*S+'px';wrap.style.height=1008*S+'px';view.scrollLeft=(1792*S-vw)*.42;view.scrollTop=(1008*S-vh)*.6}
+addEventListener('resize',fit);fit();
+// drag to pan when the scene is bigger than the screen
+{let dn=null;view.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dn={x:e.clientX,y:e.clientY,l:view.scrollLeft,t:view.scrollTop,m:0}});addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.abs(dx)+Math.abs(dy)>4){dn.m=1;view.classList.add('grab')}view.scrollLeft=dn.l-dx;view.scrollTop=dn.t-dy});addEventListener('pointerup',()=>{setTimeout(()=>{dn=null},0);view.classList.remove('grab')})}
+const all=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// ----- island: second wave (lighthouse + windows)
+const WIN=[[782,427],[829,427],[881,427],[932,427],[980,427],[1337,575],[1399,575]];
+const hits=document.getElementById('hits'),wins=document.getElementById('wins');
+Z.second.bands.forEach((b,i)=>{
+  let x,y,r;
+  if(i===0){x=903;y=340;r=34;}else{[x,y]=WIN[i-1];r=14;const w=document.createElement('div');w.className='win';w.style.left=x+'px';w.style.top=y+'px';w.style.animationDelay=(-i*1.7)+'s';wins.appendChild(w);b.el=w}
+  const h=document.createElement('div');h.className='hit';h.style.cssText=`left:${x}px;top:${y}px;width:${r*2}px;height:${r*(i===0?3:2)}px`;hits.appendChild(h);
+  b.zone='second';b.hit=h;if(i===0)b.el=document.getElementById('lamp');all.push(b);bind(h,b);
+});
+// ----- bridge: twinkly cars
+const cars=document.getElementById('cars');
+Z.twinkly.bands.forEach((b,i)=>{
+  const dir=i%2?-1:1;const c=document.createElement('div');c.className='car '+(dir>0?'w':'r');cars.appendChild(c);
+  const h=document.createElement('div');h.className='hit';h.style.width='26px';h.style.height='22px';hits.appendChild(h);
+  Object.assign(b,{zone:'twinkly',el:c,hit:h,dir,x:rnd(40,250),y:dir>0?684.5:687.5,v:rnd(7,13)});all.push(b);bind(h,b);
+});
+// ----- water: sprites
+const objs=document.getElementById('objs');
+function sprite(kind,idx,cls){const [px,py,w,h]=SP[kind][idx];const o=document.createElement('div');o.className='ob '+cls;o.innerHTML=`<div class="s" style="width:${w}px;height:${h}px;background-position:-${px}px -${py}px"></div>${cls!=='fig'?'<div class="wk"></div>':''}`;o.w=w;o.h=h;return o}
+Z.chaotic.bands.forEach((b,i)=>{
+  const o=sprite('boat',i%SP.boat.length,'boat');objs.appendChild(o);
+  const y=775+(i/12)*175+rnd(-8,8), k=.42+(y-775)/175*.42;
+  Object.assign(b,{zone:'chaotic',el:o,hit:o,y,k,x:rnd(-100,1900),v:rnd(14,32)*(i%3?1:-1)*(.6+k*.6),ph:rnd(0,6),f:rnd(1.6,2.6),amp:rnd(2,4.5),rot:rnd(2.5,5)});all.push(b);bind(o,b);
+});
+Z.melodic.bands.forEach((b,i)=>{
+  const o=sprite('sail',i%SP.sail.length,'sail');objs.appendChild(o);
+  const y=740+(i%4)*7+rnd(-2,2), k=.33+(y-740)/28*.08;
+  Object.assign(b,{zone:'melodic',el:o,hit:o,y,k:(SP.sail[i%SP.sail.length][2]>150?k*.95:k),x:rnd(-60,1850),v:rnd(4,9)*(i%2?1:-1),ph:rnd(0,6),f:rnd(.5,.9),amp:rnd(.6,1.4),rot:rnd(.6,1.4)});all.push(b);bind(o,b);
+});
+const figs=document.getElementById('figs');
+Z.dreamy.bands.forEach((b,i)=>{
+  const o=sprite('fig',i,'fig');figs.appendChild(o);const k=.6;
+  Object.assign(b,{zone:'dreamy',el:o,hit:o,x:42+i*45,y:897,k,v:0,ph:rnd(0,6),f:rnd(.25,.4),amp:0,rot:.6});all.push(b);bind(o,b);
+});
+// ----- key
+const key=document.getElementById('key');
+key.innerHTML='<button class="tog" id="tog">Zones</button>'+D.zones.map(z=>`<button data-z="${z.k}">${esc(z.name)}<i>${esc(z.where)} · ${z.bands.length}</i></button>`).join('')+'<div class="hint">Drag to look around. Tap a zone to light it up.</div>';
+let hlz=null;
+key.addEventListener('click',e=>{if(e.target.id==='tog'){key.classList.toggle('open');return}const bt=e.target.closest('[data-z]');if(!bt)return;const k=bt.dataset.z;hlz=hlz===k?null:k;key.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.z===hlz));all.forEach(b=>{const on=b.zone===hlz;if(b.zone==='second'||b.zone==='twinkly'){b.el.classList.toggle('hlw',on);b.el.style.transform=on?'scale(2.2)':''}else b.el.classList.toggle('hl',on)})});
+// ----- tooltip + panel
+const tip=document.getElementById('tip'),panel=document.getElementById('panel');
+let sel=null;
+function bind(el,b){
+  el.addEventListener('pointerenter',e=>{tip.querySelector('b').textContent=b.n;tip.querySelector('span').textContent=Z[b.zone].name;tip.style.opacity=1;place(e)});
+  el.addEventListener('pointermove',place);
+  el.addEventListener('pointerleave',()=>tip.style.opacity=0);
+  el.addEventListener('click',e=>{e.stopPropagation();open(b)});
+}
+function place(e){tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px'}
+function open(b){
+  if(sel&&sel.el)sel.el.classList.remove('on');sel=b;if(b.el)b.el.classList.add('on');
+  const z=Z[b.zone],top=b.al[0];
+  panel.innerHTML=`<button class="x" id="px" aria-label="Close">✕</button><div class="z">${esc(z.name)} · ${esc(z.where)}</div><h2>${esc(b.n)}</h2><div class="c">${b.c} song${b.c>1?'s':''} on alcatraz</div>
+  <iframe loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/album/${esc(top.id)}?utm_source=generator&theme=0"></iframe>
+  <div class="als">${b.al.map(a=>`<div class="al"><img src="${IMG(a.h)}" alt=""><a href="https://open.spotify.com/album/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.t)}</a><span>${a.c} on the playlist</span></div>`).join('')}</div>
+  <a class="more" href="https://open.spotify.com/artist/${esc(b.id)}" target="_blank" rel="noopener">More ${esc(b.n)} on Spotify →</a>`;
+  panel.classList.add('on');tip.style.opacity=0;
+}
+panel.addEventListener('click',e=>{if(e.target.id==='px')close()});
+function close(){panel.classList.remove('on');if(sel&&sel.el)sel.el.classList.remove('on');sel=null}
+stage.addEventListener('click',()=>{if(panel.classList.contains('on'))close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+// ----- gulls
+const gulls=document.getElementById('gulls');const G=[0,1,2].map(i=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');gulls.appendChild(p);return{p,x:rnd(0,1792),y:rnd(90,320),v:rnd(18,30)*(i%2?1:-1),s:rnd(.7,1.1),ph:rnd(0,6)}});
+// ----- sky clouds (soft drifting overlay)
+const sky=document.getElementById('sky').getContext('2d');
+const clouds=Array.from({length:16},()=>({x:rnd(-150,950),y:rnd(0,260),rx:rnd(90,220),ry:rnd(25,60),a:rnd(.05,.13),v:rnd(2,5),c:Math.random()<.5?'235,236,232':'70,78,84'}));
+function drawSky(dt){sky.clearRect(0,0,896,310);for(const c of clouds){c.x+=c.v*dt;if(c.x-c.rx>896)c.x=-c.rx;const g=sky.createRadialGradient(c.x,c.y,0,c.x,c.y,c.rx);g.addColorStop(0,`rgba(${c.c},${c.a})`);g.addColorStop(1,`rgba(${c.c},0)`);sky.fillStyle=g;sky.save();sky.translate(c.x,c.y);sky.scale(1,c.ry/c.rx);sky.translate(-c.x,-c.y);sky.beginPath();sky.arc(c.x,c.y,c.rx,0,7);sky.fill();sky.restore()}}
+// ----- fog band over the horizon
+const fog=document.getElementById('fog').getContext('2d');
+const fogs=Array.from({length:12},()=>({x:rnd(-100,900),y:rnd(25,75),rx:rnd(80,180),a:rnd(.08,.18),v:rnd(3,7)}));
+function drawFog(dt){fog.clearRect(0,0,896,90);for(const f of fogs){f.x+=f.v*dt;if(f.x-f.rx>896)f.x=-f.rx;const g=fog.createRadialGradient(f.x,f.y,0,f.x,f.y,f.rx);g.addColorStop(0,`rgba(220,226,228,${f.a})`);g.addColorStop(1,'rgba(220,226,228,0)');fog.fillStyle=g;fog.save();fog.translate(f.x,f.y);fog.scale(1,.22);fog.translate(-f.x,-f.y);fog.beginPath();fog.arc(f.x,f.y,f.rx,0,7);fog.fill();fog.restore()}}
+// ----- water glints
+const wat=document.getElementById('water').getContext('2d');
+const gl=Array.from({length:340},()=>{const y=Math.pow(Math.random(),1.6)*286;return{x:rnd(0,1792),y,l:4+y/286*22,p:rnd(0,6),f:rnd(.6,1.6),v:rnd(4,10)}});
+function drawWater(t,dt){wat.clearRect(0,0,1792,286);for(const g of gl){g.x+=g.v*dt;if(g.x>1800)g.x=-20;if(g.x<325&&g.y>70)continue;const a=Math.max(0,Math.sin(t*g.f+g.p))*(.10+g.y/286*.22);if(a<.02)continue;wat.strokeStyle=`rgba(235,240,242,${a})`;wat.lineWidth=.8+g.y/286*1.4;wat.beginPath();wat.moveTo(g.x,g.y);wat.lineTo(g.x+g.l,g.y+.6);wat.stroke()}}
+// ----- lighthouse beam (slow sweep, brightest when it faces you)
+const beam=document.getElementById('beam'),lamp=document.getElementById('lamp');
+function drawBeam(t){const a=(t*.35)%(Math.PI*2),c=Math.cos(a),s=Math.sin(a);const side=c>=0?1:-1;beam.style.transform=`scaleX(${(Math.abs(c)*.95+.05)*side}) rotate(${-4*side}deg)`;beam.style.opacity=(.25+.75*Math.abs(c))*(.55+.45*Math.max(0,s))*.9;const face=Math.max(0,s);lamp.style.transform=`scale(${1+face*2.2})`;lamp.style.opacity=.55+face*.45}
+// ----- main loop
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  drawSky(dt);drawFog(dt);drawWater(T,dt);drawBeam(T);
+  for(const g of G){g.x+=g.v*dt;if(g.x>1850)g.x=-60;if(g.x<-60)g.x=1850;const f=Math.sin(T*5+g.ph)*5*g.s;g.p.setAttribute('d',`M${g.x-11*g.s} ${g.y-f} Q${g.x-5*g.s} ${g.y-4*g.s} ${g.x} ${g.y} Q${g.x+5*g.s} ${g.y-4*g.s} ${g.x+11*g.s} ${g.y-f}`);g.y+=Math.sin(T*.3+g.ph)*.08}
+  for(const b of all){
+    if(b.zone==='second')continue;
+    const stop=sel===b;
+    if(b.zone==='twinkly'){if(!stop){b.x+=b.v*b.dir*dt;if(b.x>258)b.x=34;if(b.x<34)b.x=258}b.el.style.left=b.x+'px';b.el.style.top=b.y+'px';b.hit.style.left=b.x+'px';b.hit.style.top=b.y+'px';b.el.style.opacity=b.x>250?Math.max(0,(258-b.x)/8):1;continue}
+    if(!stop&&b.v){b.x+=b.v*dt;const w=b.el.w*b.k;if(b.x>1792+w)b.x=-w;if(b.x<-w)b.x=1792+w}
+    const bob=Math.sin(T*b.f+b.ph),ro=Math.sin(T*b.f*.8+b.ph+1)*b.rot,flip=b.zone!=='dreamy'&&b.v<0?-1:1;
+    const sx=b.zone==='dreamy'?1:flip;
+    b.el.style.transform=`translate(${b.x-b.el.w/2}px,${b.y-b.el.h+bob*b.amp}px) scale(${b.k*sx},${b.k*(b.zone==='dreamy'?1+bob*.004:1)}) rotate(${ro*sx}deg)`;
+    b.el.style.zIndex=Math.round(b.y);
+  }
+  if(!RM)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body></html>
